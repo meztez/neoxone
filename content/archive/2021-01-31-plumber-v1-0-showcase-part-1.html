@@ -1,0 +1,144 @@
+---
+title: Plumber v1.0 Showcase (Part 1)
+date: 2021-01-31
+author: Bruno Tremblay
+route: /2021/01/31/plumber-v1-0-showcase-part-1/
+category: R Package
+tags: R, plumber, docker, kubernetes
+summary: Exploring @plumber annotations and custom OpenAPI documentation UIs (Redoc and RapiDoc) introduced in plumber v1.0.
+---
+
+<p>When I discovered <a href="https://github.com/rstudio/plumber">plumber</a>, I fell in love with its versatility. With version 1.0, it is even more versatile and modular than before. Since I had the chance to contribute to the project, I wanted to share some of the new features that made it into this release.</p>
+<div class="section level2" id="part-1">
+<h2>Part 1</h2>
+<div class="section level3" id="new-annotation-plumber">
+<h3>New annotation <code>@plumber</code></h3>
+<p>New tags were introduced in 1.0. <a href="https://www.rplumber.io/articles/annotations.html#plumber-block-annotations"><code>@plumber</code></a> allows users to interact with the router object during its creation process.</p>
+<p>This is quite useful for users who prefers to use <code>plumber</code> lighter annotation syntax. It opens up a range of possibility for debugging, modifying and customizing any aspect of an API. I see it as an alternative to creating a bunch of annotations for special use cases.</p>
+</div>
+<div class="section level3" id="alternatives-to-swagger-ui">
+<h3>Alternatives to Swagger UI</h3>
+<p>Swagger UI is a great battle tested tool. It is also non trivial to customize as you would have to <a href="https://github.com/swagger-api/swagger-ui/tree/master/docs/customization">interface directly with the underlying JS objects</a>. I know of at least two other alternatives that aim to do something similar but offer easier customization. I wanted to make them available to all <code>plumber</code> users so they could have more choices. In 1.0, you can specify a UI to display your API documentation with <a href="https://www.rplumber.io/reference/Plumber.html#arguments"><code>$setDocs</code></a> or <a href="https://www.rplumber.io/reference/pr_set_docs.html"><code>pr_set_docs</code></a>.</p>
+<div class="section level4" id="redoc">
+<h4>Redoc</h4>
+<p><a href="https://github.com/Redocly/redoc">Redoc</a> is the API documentation engine behind <a href="https://docs.docker.com/engine/api/latest/">Docker</a> and <a href="https://docs.discourse.org/">Discourse</a>. The community edition has great customization support but lacks a built-it API console to try out endpoints at the moment.</p>
+<p>This is how you would enable <a href="https://github.com/meztez/redoc"><code>redoc</code></a> on your <code>plumber</code> API.</p>
+<p>Annotation style</p>
+<pre class="r"><code>#* @plumber
+function(pr) {
+  pr$setDocs("redoc")
+}
+</code></pre>
+<p>Programmatic style</p>
+<pre class="r"><code>pr() %&gt;% pr_set_docs("redoc")
+</code></pre>
+<p>Redoc UI can be customized by passing additional arguments. Some Redoc configuration options are nested so we use nested named R list to define those. Now, let’s build a visual monstrosity to truly grasp the beauty of this engine.</p>
+<p>Annotation style</p>
+<pre class="r"><code>library(redoc)
+
+#* @plumber
+function(pr) {
+  pr$setDocs(
+    docs = "redoc",
+    disableSearch = TRUE,
+    expandResponses = "all",
+    hideDownloadButton = TRUE,
+    theme = list(
+      spacing = list(
+        unit = 10,
+        sectionHorizontal = 2,
+        sectionVertical = 4
+      ),
+      colors = list(
+        tonalOffset = 0.7
+      ),
+      typography = list(
+        fontSize = "26px",
+        lineHeight = "1.1em",
+        fontWeightBold = "900"
+      ),
+      rightPanel = list(
+        backgroundColor = "#00DE9C"
+      ),
+      menu = list(
+        backgroundColor = "#4560EA"
+      )
+    )
+  )
+}
+
+#* Imdb says 8.3/10
+#* @get /lost
+function(msg) {
+  paste(msg, "in a bottle")
+}
+
+#* Neither snow nor rain
+#* @post /man
+function(a = 4, b = 8) {
+  as.numeric(a)^as.numeric(b)
+}
+</code></pre>
+<div class="figure">
+<img alt="" src="/img/redoc_ugly.png" style="width:100.0%"/>
+<p class="caption">Masterpiece. I challenge you to do better.</p>
+</div>
+<p>To use it, you will need to install it from <a href="https://github.com/meztez/redoc"><code>meztez/redoc</code></a></p>
+</div>
+<div class="section level4" id="rapidoc">
+<h4>RapiDoc</h4>
+<p><a href="https://mrin9.github.io/RapiDoc/">RapiDoc</a> is my favorite one. The maintainer is friendly and open to pull requests. It is also pretty simple to customize.</p>
+<p>This is how you would enable <a href="https://github.com/meztez/rapidoc"><code>rapidoc</code></a> on your <code>plumber</code> API.</p>
+<p>Annotation style</p>
+<pre class="r"><code>#* @plumber
+function(pr) {
+  pr$setDocs("rapidoc")
+}
+</code></pre>
+<p>Programmatic style</p>
+<pre class="r"><code>pr() %&gt;% pr_set_docs("rapidoc")
+</code></pre>
+<p>RapiDoc UI can be customized by passing additional arguments, similar to Redoc. All of the customization attributes are top-level, no need for nested list. Underscores are used in place of hyphens in names so it works nicely in R. Let’s go for peak UI this time.</p>
+<p>Annotation style</p>
+<pre class="r"><code>library(rapidoc)
+
+#* @plumber
+function(pr) {
+  pr$setDocs(
+    docs = "rapidoc",
+    heading_text = "Knight",
+    theme   = "dark",
+    bg_color = "#29265D",
+    text_color = "#CB9ACA",
+    header_color = "#5BA69B",
+    primary_color = "#E00925",
+    font_size = "largest",
+    nav_bg_image = "https://bit.ly/3j2dPw9",
+    nav_bg_image_size = "auto",
+    nav_bg_image_repeat = "repeat",
+    nav_text_color = "#FFFFFF",
+    render_style = "read"
+  )
+}
+
+#* You're the one I need
+#* @get /down
+function(lyrics) {
+  paste("90s boys band be like", lyrics)
+}
+
+#* Super Sticky Notes
+#* @post /it
+function(color) {
+  paste("This one is", color)
+}
+</code></pre>
+<div class="figure">
+<img alt="" src="/img/rapidoc_peak.png" style="width:100.0%"/>
+<p class="caption">Now this is peak UI.</p>
+</div>
+<p>To use it, you will need to install it from <a href="https://github.com/meztez/rapidoc"><code>meztez/rapidoc</code></a></p>
+<p>Both <code>redoc</code> and <code>rapidoc</code> have been submitted to CRAN. It is not much, but it is honest open source.</p>
+</div>
+</div>
+</div>

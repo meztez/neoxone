@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1060" fill="none" role="img" aria-labelledby="plate-title plate-desc">
+  <title id="plate-title">Neoxone Field Journal — Specimen Plate 00</title>
+  <desc id="plate-desc">An archival dot-grid notebook specimen page illustrating how scanned paper journal sheets pair with transcribed notes on Neoxone.</desc>
+
+  <defs>
+    <pattern id="dotgrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r="1.05" fill="#B9AF9B" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="paper-tone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCF9F2"/>
+      <stop offset="60%" stop-color="#F7F1E4"/>
+      <stop offset="100%" stop-color="#EFE7D6"/>
+    </linearGradient>
+    <linearGradient id="spine-shadow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1C1B18" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#1C1B18" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer backing sheet -->
+  <rect width="840" height="1060" fill="url(#paper-tone)"/>
+  <!-- Subtle left binding shadow -->
+  <rect x="0" y="0" width="38" height="1060" fill="url(#spine-shadow)"/>
+  <!-- Dot grid field -->
+  <rect x="64" y="96" width="712" height="868" fill="url(#dotgrid)"/>
+
+  <!-- Fine architectural border & registration ticks -->
+  <rect x="52" y="48" width="736" height="964" stroke="#CBBFA9" stroke-width="1"/>
+  <line x1="52" y1="104" x2="788" y2="104" stroke="#CBBFA9" stroke-width="1"/>
+  <line x1="52" y1="956" x2="788" y2="956" stroke="#CBBFA9" stroke-width="1"/>
+  <!-- Left margin rule -->
+  <line x1="116" y1="104" x2="116" y2="956" stroke="#C98A7A" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.65"/>
+
+  <!-- Running header -->
+  <text x="72" y="82" font-family="IBM Plex Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="2.2" fill="#6F685B">NEOXONE / FIELD SPECIMEN</text>
+  <text x="768" y="82" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1.6" fill="#A8422B">PLATE 00 · AWAITING SCAN</text>
+
+  <!-- Stamp top right -->
+  <g transform="translate(568, 132) rotate(-3)">
+    <rect x="0" y="0" width="184" height="54" rx="2" stroke="#A8422B" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity="0.78"/>
+    <text x="92" y="24" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11" letter-spacing="2" fill="#A8422B">ANALOG INPUT</text>
+    <text x="92" y="42" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" letter-spacing="1.2" fill="#7D3B2C">300 DPI · INK ON PAPER</text>
+  </g>
+
+  <!-- Handwritten-style editorial title block -->
+  <text x="140" y="176" font-family="Charter, Georgia, serif" font-size="31" fill="#1C1B18">Notebook Plate Layout</text>
+  <text x="140" y="206" font-family="Charter, Georgia, serif" font-style="italic" font-size="17" fill="#575247">Paper first. Scan second. Improvise in the margins.</text>
+
+  <!-- Diagram: 3-stage pipeline sketched cleanly in ink -->
+  <g transform="translate(140, 260)" stroke="#1C1B18" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Stage 1: Paper notebook -->
+    <rect x="0" y="0" width="144" height="176" rx="3" fill="#FBF8F1" stroke="#1C1B18"/>
+    <line x1="20" y1="0" x2="20" y2="176" stroke="#1C1B18" stroke-width="1"/>
+    <line x1="36" y1="36" x2="122" y2="36" stroke="#8A8273" stroke-width="1.2"/>
+    <line x1="36" y1="54" x2="112" y2="54" stroke="#8A8273" stroke-width="1.2"/>
+    <line x1="36" y1="72" x2="124" y2="72" stroke="#8A8273" stroke-width="1.2"/>
+    <!-- Tiny sketch curve inside notebook -->
+    <path d="M36 130 C56 108, 76 142, 98 106 C108 92, 118 96, 124 88" stroke="#1B5DA8" stroke-width="2" fill="none"/>
+    <circle cx="98" cy="106" r="3" fill="#A8422B" stroke="none"/>
+    <text x="72" y="206" text-anchor="middle" stroke="none" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" fill="#1C1B18">01 · INK PAGE</text>
+
+    <!-- Arrow 1 -->
+    <line x1="164" y1="88" x2="212" y2="88" stroke="#6F685B" stroke-width="1.4"/>
+    <polyline points="204,81 213,88 204,95" stroke="#6F685B" stroke-width="1.4" fill="none"/>
+
+    <!-- Stage 2: Scan frame -->
+    <rect x="232" y="14" width="144" height="148" rx="2" fill="#F5F0E4" stroke="#1B5DA8" stroke-dasharray="6 4"/>
+    <!-- Crop marks -->
+    <path d="M242 30 L242 24 L248 24 M366 24 L372 24 L372 30 M242 146 L242 152 L248 152 M366 152 L372 152 L372 146" stroke="#1B5DA8" stroke-width="1.8" fill="none"/>
+    <text x="304" y="84" text-anchor="middle" stroke="none" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12.5" fill="#1B5DA8">scan.jpg</text>
+    <text x="304" y="106" text-anchor="middle" stroke="none" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" fill="#6F685B">static/journal/</text>
+    <text x="304" y="206" text-anchor="middle" stroke="none" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" fill="#1C1B18">02 · DROP SCAN</text>
+
+    <!-- Arrow 2 -->
+    <line x1="396" y1="88" x2="444" y2="88" stroke="#6F685B" stroke-width="1.4"/>
+    <polyline points="436,81 445,88 436,95" stroke="#6F685B" stroke-width="1.4" fill="none"/>
+
+    <!-- Stage 3: Published folio -->
+    <rect x="464" y="0" width="144" height="176" rx="3" fill="#FBF8F1" stroke="#1C1B18"/>
+    <rect x="480" y="18" width="50" height="66" fill="#EDE6D6" stroke="#B9AF9B" stroke-width="1"/>
+    <line x1="540" y1="26" x2="594" y2="26" stroke="#1C1B18" stroke-width="1.6"/>
+    <line x1="540" y1="40" x2="588" y2="40" stroke="#8A8273" stroke-width="1.2"/>
+    <line x1="540" y1="54" x2="592" y2="54" stroke="#8A8273" stroke-width="1.2"/>
+    <line x1="540" y1="68" x2="578" y2="68" stroke="#8A8273" stroke-width="1.2"/>
+    <line x1="480" y1="104" x2="594" y2="104" stroke="#D3C9B6" stroke-width="1"/>
+    <line x1="480" y1="122" x2="588" y2="122" stroke="#8A8273" stroke-width="1.2"/>
+    <line x1="480" y1="138" x2="572" y2="138" stroke="#8A8273" stroke-width="1.2"/>
+    <line x1="480" y1="154" x2="554" y2="154" stroke="#8A8273" stroke-width="1.2"/>
+    <text x="536" y="206" text-anchor="middle" stroke="none" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" fill="#1C1B18">03 · FOLIO LIVE</text>
+  </g>
+
+  <!-- Marginalia notes block -->
+  <line x1="140" y1="528" x2="748" y2="528" stroke="#CBBFA9" stroke-width="1"/>
+  <text x="140" y="566" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" letter-spacing="1.8" fill="#6F685B">WHAT BELONGS HERE</text>
+
+  <g font-family="Charter, Georgia, serif" font-size="20" fill="#2A2823">
+    <text x="140" y="610">01.  Photographed pages from a real notebook</text>
+    <text x="140" y="652">02.  Rough diagrams, actuarial scraps, workshop sketches</text>
+    <text x="140" y="694">03.  Short improvised commentary written alongside the ink</text>
+    <text x="140" y="736">04.  Training tweaks when Kettlegrok evolves past v5</text>
+  </g>
+
+  <!-- Minimal geometric kettlebell silhouette in bottom-right corner as workshop mark -->
+  <g transform="translate(604, 772)" stroke="#1C1B18" stroke-width="2" fill="none" opacity="0.82">
+    <path d="M40 36 C40 12, 88 12, 88 36" stroke-width="5"/>
+    <circle cx="64" cy="76" r="42" fill="#F5F1E8" stroke="#1C1B18" stroke-width="2.4"/>
+    <line x1="34" y1="118" x2="94" y2="118" stroke="#1C1B18" stroke-width="3"/>
+    <text x="64" y="81" text-anchor="middle" stroke="none" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" font-weight="600" fill="#1B5DA8">24 KG</text>
+  </g>
+
+  <!-- Margin annotations -->
+  <text x="84" y="610" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11" fill="#A8422B">NB</text>
+  <text x="84" y="736" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11" fill="#1B5DA8">KB</text>
+
+  <!-- Footer colophon line -->
+  <text x="72" y="990" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5" letter-spacing="1.4" fill="#6F685B">SCALE 1:1 · CLICK PLATE TO INSPECT FULL SIZE</text>
+  <text x="768" y="990" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5" letter-spacing="1.4" fill="#6F685B">NEOXONE.COM</text>
+</svg>

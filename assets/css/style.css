@@ -1,0 +1,1491 @@
+/* ==========================================================================
+   NEOXONE — Analog Field Journal × Quiet Workshop
+   Warm archival paper (light) & darkroom ink (dark), zero external deps.
+   ========================================================================== */
+
+:root {
+  --bg: #f5f1e8;
+  --bg-elevated: #fbf8f1;
+  --bg-subtle: #ece5d7;
+  --bg-hover: #e5dccb;
+  --ink: #1c1b18;
+  --ink-soft: #4c473d;
+  --ink-muted: #6a6357;
+  --rule: #d8cebc;
+  --rule-strong: #b8ab95;
+  --accent: #1b5da8;
+  --accent-hover: #144782;
+  --accent-soft: rgba(27, 93, 168, 0.09);
+  --stamp: #a43d27;
+  --stamp-soft: rgba(164, 61, 39, 0.09);
+  --shadow-plate: 0 10px 28px rgba(28, 27, 24, 0.09), 0 1px 3px rgba(28, 27, 24, 0.06);
+  --code-bg: #ebe4d5;
+
+  --font-serif: "Charter", "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --max-width: 1060px;
+  --measure: 66ch;
+  --radius: 3px;
+}
+
+[data-theme="dark"] {
+  --bg: #141513;
+  --bg-elevated: #1b1d1a;
+  --bg-subtle: #232621;
+  --bg-hover: #2b2f29;
+  --ink: #eae4d7;
+  --ink-soft: #bcb4a5;
+  --ink-muted: #928a7c;
+  --rule: #2e322c;
+  --rule-strong: #494f45;
+  --accent: #6da9ec;
+  --accent-hover: #90c0f5;
+  --accent-soft: rgba(109, 169, 236, 0.13);
+  --stamp: #e0826b;
+  --stamp-soft: rgba(224, 130, 107, 0.13);
+  --shadow-plate: 0 14px 36px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --code-bg: #20231e;
+}
+
+/* Base reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  background-color: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
+/* Ultra-subtle archival paper texture via inline data SVG */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+[data-theme="dark"] body::before {
+  opacity: 0.035;
+}
+
+/* Top workshop registration bar */
+.top-rule {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--ink) 0%,
+    var(--ink) 68%,
+    var(--accent) 68%,
+    var(--accent) 91%,
+    var(--stamp) 91%,
+    var(--stamp) 100%
+  );
+  position: relative;
+  z-index: 20;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0.6rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ==========================================================================
+   Layout Shell & Masthead
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding-inline: clamp(1.1rem, 3.2vw, 2.25rem);
+  position: relative;
+  z-index: 1;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg);
+  position: relative;
+  z-index: 15;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.05rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brand:hover {
+  color: var(--ink);
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-name {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.nav-wrap {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.85rem, 2.2vw, 1.65rem);
+  flex-wrap: wrap;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.5rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav a {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-soft);
+  padding-block: 0.25rem;
+  border-bottom: 1.5px solid transparent;
+}
+
+.site-nav a:hover {
+  color: var(--ink);
+  border-bottom-color: var(--rule-strong);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* Tactile Paper/Ink theme toggle */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  appearance: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  padding: 0.32rem 0.72rem;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--bg-subtle);
+  border-color: var(--ink-soft);
+}
+
+.theme-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  transition: background-color 0.15s ease;
+}
+
+[data-theme="dark"] .theme-dot {
+  background: transparent;
+  box-shadow: inset -3px -1px 0 0 var(--ink);
+}
+
+.site-main {
+  flex: 1 0 auto;
+  padding-block: clamp(2rem, 4.5vw, 3.5rem) clamp(3rem, 6vw, 4.5rem);
+}
+
+/* ==========================================================================
+   Typography & Micro-metadata
+   ========================================================================== */
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.eyebrow-stamp {
+  color: var(--stamp);
+  background: var(--stamp-soft);
+  padding: 0.14rem 0.46rem;
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+.eyebrow-accent {
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 0.14rem 0.46rem;
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.display-title {
+  font-size: clamp(2.05rem, 4.3vw, 3.25rem);
+  font-weight: 500;
+  margin: 0.7rem 0 1.1rem;
+  max-width: 19ch;
+}
+
+.page-title {
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+  font-weight: 500;
+  margin: 0.6rem 0 0.7rem;
+}
+
+.lead {
+  font-family: var(--font-serif);
+  font-size: clamp(1.08rem, 1.5vw, 1.24rem);
+  line-height: 1.65;
+  color: var(--ink-soft);
+  max-width: 58ch;
+  margin: 0;
+}
+
+.meta-line {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* ==========================================================================
+   Front Door (Home Page)
+   ========================================================================== */
+
+.hero {
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 0.75fr);
+  gap: 1.5rem 2.5rem;
+  align-items: end;
+}
+
+.hero-aside {
+  border-left: 1px solid var(--rule);
+  padding-left: 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.hero-aside dt {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  margin-top: 0.65rem;
+}
+
+.hero-aside dt:first-child {
+  margin-top: 0;
+}
+
+.hero-aside dd {
+  margin: 0.1rem 0 0;
+  color: var(--ink-soft);
+}
+
+/* Two primary rooms */
+.rooms-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: clamp(1.75rem, 3.5vw, 2.6rem);
+}
+
+.room-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: clamp(1.35rem, 2.8vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  position: relative;
+}
+
+.room-card--gym {
+  border-top: 3px solid var(--accent);
+}
+
+.room-card--journal {
+  border-top: 3px solid var(--stamp);
+}
+
+.room-card h2 {
+  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+  font-weight: 500;
+  margin: 0.65rem 0 0.55rem;
+}
+
+.room-card h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.room-card h2 a:hover {
+  color: var(--accent);
+}
+
+.room-copy {
+  color: var(--ink-soft);
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.quick-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 1.15rem;
+}
+
+.day-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  color: var(--ink-soft);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0.25rem 0.55rem;
+}
+
+.day-pill:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.journal-teaser {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  margin-top: 1.05rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.journal-thumb {
+  display: block;
+  border: 1px solid var(--rule-strong);
+  background: #fbf8f1;
+  padding: 3px;
+  box-shadow: 0 3px 10px rgba(28, 27, 24, 0.08);
+  transition: transform 0.18s ease;
+}
+
+.journal-thumb:hover {
+  transform: translateY(-2px);
+}
+
+.journal-thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.journal-teaser-title {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 600;
+  margin: 0 0 0.28rem;
+}
+
+.journal-teaser-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.journal-teaser-title a:hover {
+  color: var(--accent);
+}
+
+.journal-teaser p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.room-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.cta-link {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cta-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+/* Lower Editorial Ledger */
+.home-ledger {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 2.25rem;
+  margin-top: clamp(2.4rem, 4.5vw, 3.6rem);
+}
+
+.ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ledger-item {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  gap: 0.45rem 1rem;
+  align-items: baseline;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ledger-date {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-title {
+  font-family: var(--font-serif);
+  font-size: 1.03rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ledger-title:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.ledger-tag {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.colophon-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.35rem;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.colophon-box p {
+  margin: 0 0 0.85rem;
+}
+
+.colophon-box p:last-child {
+  margin-bottom: 0;
+}
+
+.colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--rule);
+}
+
+/* ==========================================================================
+   Kettlegrok Gym — Sacred Routine Container
+   ========================================================================== */
+
+.gym-header {
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.gym-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+}
+
+.gym-header-links {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+/* Sticky Training Utility Bar */
+.gym-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.6rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 0.85rem;
+  flex-wrap: nowrap;
+}
+
+.gym-jump {
+  display: flex;
+  align-items: center;
+  gap: 0.14rem;
+  overflow-x: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.gym-jump::-webkit-scrollbar {
+  display: none;
+}
+
+.gym-jump a {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  color: var(--ink-soft);
+  padding: 0.24rem 0.38rem;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.gym-jump a:hover {
+  color: var(--ink);
+  background: var(--bg-subtle);
+}
+
+.gym-jump a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  font-weight: 600;
+}
+
+.gym-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+}
+
+.tool-btn {
+  appearance: none;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  background: var(--bg-elevated);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  padding: 0.3rem 0.62rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tool-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--ink-soft);
+}
+
+.tool-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Minimalist inline workout timer widget */
+.timer-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  padding: 0.18rem 0.38rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 3.1rem;
+  text-align: center;
+  color: var(--ink);
+}
+
+.timer-bar.is-running .timer-display {
+  color: var(--accent);
+}
+
+.timer-bar.is-done .timer-display {
+  color: var(--stamp);
+}
+
+.timer-chip {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0.15rem 0.32rem;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.timer-chip:hover,
+.timer-chip.is-selected {
+  color: var(--ink);
+  background: var(--bg-subtle);
+}
+
+.timer-action {
+  appearance: none;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.16rem 0.44rem;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.timer-action:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.gym-hint {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin: 1.25rem 0 0;
+  padding: 0.6rem 0.85rem;
+  background: var(--bg-elevated);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+/* Sacred Kettlegrok Body Styling */
+.gym-content {
+  margin-top: 1.75rem;
+}
+
+.gym-content section.level1 {
+  margin-top: 2.5rem;
+}
+
+.gym-content section.level1:first-child {
+  margin-top: 0;
+}
+
+.gym-content h1 {
+  font-size: clamp(1.55rem, 2.7vw, 2rem);
+  font-weight: 500;
+  margin: 0 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.gym-content section.level2 {
+  margin-top: 2.25rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--rule);
+}
+
+.gym-content section.level2:first-of-type {
+  margin-top: 1.25rem;
+  padding-top: 0.5rem;
+  border-top: none;
+}
+
+.gym-content h2 {
+  font-size: clamp(1.28rem, 2.1vw, 1.55rem);
+  font-weight: 600;
+  margin: 0 0 0.7rem;
+  color: var(--ink);
+}
+
+.gym-content ul {
+  margin: 0.5rem 0 1.25rem;
+  padding-left: 1.35rem;
+  max-width: 78ch;
+}
+
+.gym-content li {
+  margin-bottom: 0.42rem;
+  color: var(--ink-soft);
+}
+
+.gym-content li strong {
+  color: var(--ink);
+}
+
+.gym-content ul ul {
+  margin-top: 0.35rem;
+  margin-bottom: 0.45rem;
+}
+
+.gym-content hr {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 2.25rem 0;
+}
+
+/* Responsive Exercise Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1rem 0 1.6rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.gym-content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 580px;
+}
+
+.gym-content thead th {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--ink-muted);
+  background: var(--bg-subtle);
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid var(--rule-strong);
+  white-space: nowrap;
+}
+
+.gym-content tbody td {
+  padding: 0.78rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+  color: var(--ink);
+}
+
+.gym-content tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.gym-content tbody td:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  width: 68px;
+}
+
+/* Clickable exercise names — obvious, tactile, accessible */
+.gym-content td span[onclick] {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.42rem;
+  border-bottom: 1.5px dotted var(--accent);
+  padding-bottom: 1px;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.gym-content td span[onclick]::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.gym-content td span[onclick][data-open="true"] {
+  color: var(--accent);
+  border-bottom-style: solid;
+}
+
+.gym-content td span[onclick][data-open="true"]::after {
+  content: "−";
+}
+
+.gym-content td span[onclick]:hover {
+  color: var(--accent);
+}
+
+/* Revealed Technique / How to Perform detail rows */
+.gym-content tbody tr[id] td {
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--accent);
+  color: var(--ink-soft);
+  font-size: 0.91rem;
+  line-height: 1.65;
+  padding: 0.95rem 1.15rem;
+}
+
+.gym-content tbody tr[id] td strong {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Field Journal & Scanned Notebook Plates
+   ========================================================================== */
+
+.journal-list {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2rem;
+}
+
+.journal-entry-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: clamp(1.25rem, 2.5vw, 1.85rem);
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.journal-entry-card.no-plate {
+  grid-template-columns: 1fr;
+}
+
+.journal-spread {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(1.75rem, 4vw, 3rem);
+  align-items: start;
+  margin-top: 2rem;
+}
+
+.plate-figure {
+  margin: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule-strong);
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-plate);
+  position: sticky;
+  top: 1.5rem;
+}
+
+.plate-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: #fbf8f1;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.plate-trigger img {
+  display: block;
+  width: 100%;
+  transition: transform 0.25s ease;
+}
+
+.plate-trigger:hover img {
+  transform: scale(1.015);
+}
+
+.plate-caption {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.plate-caption strong {
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Lightbox modal for full-resolution scanned notebook pages */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(16, 17, 15, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+.lightbox.is-open {
+  display: flex;
+}
+
+.lightbox-inner {
+  position: relative;
+  max-width: min(92vw, 960px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.lightbox-close {
+  appearance: none;
+  background: #1b1d1a;
+  color: #eae4d7;
+  border: 1px solid #494f45;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.38rem 0.75rem;
+  cursor: pointer;
+}
+
+.lightbox-close:hover {
+  border-color: #6da9ec;
+  color: #6da9ec;
+}
+
+.lightbox img {
+  max-height: 82vh;
+  width: auto;
+  max-width: 100%;
+  background: #fbf8f1;
+  border: 1px solid #494f45;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+   Prose, Archive Posts, Code Blocks & About
+   ========================================================================== */
+
+.prose {
+  max-width: var(--measure);
+  font-family: var(--font-serif);
+  font-size: 1.07rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.prose p {
+  margin: 0 0 1.2rem;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin-top: 2rem;
+  margin-bottom: 0.65rem;
+}
+
+.prose h2 {
+  font-size: 1.55rem;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.35rem;
+}
+
+.prose h3 {
+  font-size: 1.24rem;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0.7rem 0 1.25rem;
+  padding-left: 1.45rem;
+}
+
+.prose li {
+  margin-bottom: 0.45rem;
+}
+
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.2rem 0 0.2rem 1.2rem;
+  border-left: 2.5px solid var(--accent);
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  padding: 0.12em 0.34em;
+  border-radius: 2px;
+  color: var(--ink);
+}
+
+.prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  line-height: 1.55;
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.95rem 1.1rem;
+  overflow-x: auto;
+  margin: 1.1rem 0;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.prose img {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  margin: 1rem 0;
+}
+
+.prose .footnotes {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.archive-banner {
+  margin: 1.35rem 0 2rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--stamp);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  max-width: var(--measure);
+}
+
+.archive-banner strong {
+  color: var(--ink);
+}
+
+.archive-list {
+  margin-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.archive-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 0.4rem 1.5rem;
+  padding-block: 1.35rem;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+
+.archive-row h2 {
+  font-size: 1.3rem;
+  margin: 0 0 0.35rem;
+  font-weight: 500;
+}
+
+.archive-row h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.archive-row h2 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.archive-row p {
+  margin: 0 0 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  max-width: 62ch;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--rule);
+  padding: 0.12rem 0.45rem;
+  border-radius: 2px;
+}
+
+/* About page split */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.75fr);
+  gap: 2.5rem;
+  margin-top: 1.75rem;
+  align-items: start;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.site-footer {
+  border-top: 1px solid var(--rule);
+  padding-block: 1.5rem 2.25rem;
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.footer-links {
+  display: flex;
+  gap: 1.15rem;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-links a {
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .gym-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .gym-jump {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero-grid,
+  .rooms-grid,
+  .home-ledger,
+  .journal-spread,
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-aside {
+    border-left: none;
+    border-top: 1px solid var(--rule);
+    padding-left: 0;
+    padding-top: 1rem;
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+  }
+
+  .hero-aside dt {
+    margin-top: 0;
+  }
+
+  .hero-aside dd {
+    margin: 0;
+  }
+
+  .plate-figure {
+    position: static;
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 600px) {
+  .masthead {
+    padding-block: 0.85rem;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .nav-wrap {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .site-nav {
+    gap: 0.9rem;
+  }
+
+  .journal-teaser,
+  .journal-entry-card,
+  .archive-row {
+    grid-template-columns: 1fr;
+  }
+
+  .journal-thumb {
+    max-width: 120px;
+  }
+
+  .ledger-item {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .ledger-tag {
+    grid-column: 2;
+  }
+
+  .gym-toolbar {
+    padding-block: 0.5rem;
+    gap: 0.45rem;
+  }
+
+  .gym-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .gym-content table {
+    min-width: 520px;
+    font-size: 0.87rem;
+  }
+}
+
+@media print {
+  .top-rule,
+  .theme-toggle,
+  .gym-toolbar,
+  .site-footer,
+  .lightbox {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .gym-content tbody tr[id] {
+    display: table-row !important;
+  }
+}
