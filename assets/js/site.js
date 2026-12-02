@@ -196,14 +196,19 @@
   function initLightbox() {
     var lightbox = document.getElementById("plate-lightbox");
     if (!lightbox) return;
-    var lbImg = lightbox.querySelector("img");
+    var stage = lightbox.querySelector(".lightbox-stage");
     var closeBtn = lightbox.querySelector(".lightbox-close");
     var lastFocus = null;
 
     function openLightbox(src, alt) {
       lastFocus = document.activeElement;
-      lbImg.src = src;
-      lbImg.alt = alt || "Scanned journal plate";
+      if (stage) {
+        stage.innerHTML = "";
+        var img = document.createElement("img");
+        img.src = src;
+        img.alt = alt || "Scanned journal plate";
+        stage.appendChild(img);
+      }
       lightbox.classList.add("is-open");
       lightbox.setAttribute("aria-hidden", "false");
       if (closeBtn) closeBtn.focus();
@@ -212,6 +217,7 @@
     function closeLightbox() {
       lightbox.classList.remove("is-open");
       lightbox.setAttribute("aria-hidden", "true");
+      if (stage) stage.innerHTML = "";
       if (lastFocus && typeof lastFocus.focus === "function") {
         lastFocus.focus();
       }

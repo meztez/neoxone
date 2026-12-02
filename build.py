@@ -636,7 +636,7 @@ def build() -> None:
     lightbox_markup = """<div id="plate-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Scanned notebook plate viewer">
   <div class="lightbox-inner">
     <button class="lightbox-close" type="button">Close [Esc]</button>
-    <img src="" alt="" />
+    <div class="lightbox-stage"></div>
   </div>
 </div>"""
 
@@ -948,7 +948,7 @@ def build() -> None:
       {latest_teaser}
     </div>
     <div class="room-footer">
-      <a class="cta-link" href="{latest["route"] if latest else "/journal/"}">Read Folio 001 &rarr;</a>
+      <a class="cta-link" href="{latest["route"] if latest else "/journal/"}">{f'Read Folio {html.escape(latest["folio"])} &rarr;' if latest else 'Open Journal &rarr;'}</a>
       <a href="/journal/" style="color:var(--ink-muted);text-decoration:none;">All entries</a>
     </div>
   </article>
