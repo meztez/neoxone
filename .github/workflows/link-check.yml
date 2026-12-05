@@ -1,0 +1,186 @@
+name: Link Rot Watch
+
+on:
+  schedule:
+    # Weekly Mondays at 09:00 UTC (D-08: non-blocking external link-rot scan)
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: link-rot-watch
+  cancel-in-progress: true
+
+jobs:
+  external-link-check:
+    name: Weekly External Link Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build static site
+        run: python3 build.py
+
+      - name: Check external links with lychee
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          fail: false
+          format: json
+          output: lychee/report.json
+          args: >-
+            --no-progress
+            --max-retries 3
+            --retry-wait-time 2
+            --timeout 20
+            --exclude-all-private
+            --scheme http
+            --scheme https
+            --exclude '^https?://(www\.)?neoxone\.com(/|$)'
+            'dist/**/*.html'
+
+      - name: Sync Link Rot Watch GitHub Issue
+        uses: actions/github-script@v7
+        env:
+          LYCHEE_EXIT_CODE: ${{ steps.lychee.outputs.exit_code }}
+          REPORT_PATH: lychee/report.json
+        with:
+          script: |
+            const fs = require("fs");
+            const issueTitle = "Link Rot Watch";
+            const reportPath = process.env.REPORT_PATH;
+            const exitCode = String(process.env.LYCHEE_EXIT_CODE || "");
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+
+            if (!fs.existsSync(reportPath)) {
+              core.setFailed(`Expected lychee JSON report at ${reportPath} (exit_code=${exitCode}).`);
+              return;
+            }
+
+            const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+            // Support both lychee >=0.18 (error_map) and older (<0.18 fail_map)
+            const errorMap = report.error_map || report.fail_map || {};
+            const timeoutMap = report.timeout_map || {};
+
+            // Aggregate unique broken URLs -> { status, sources: Set }
+            const brokenByUrl = new Map();
+            const ingestMap = (mapObj, fallbackStatus) => {
+              for (const [source, items] of Object.entries(mapObj)) {
+                if (!Array.isArray(items)) continue;
+                for (const item of items) {
+                  const url = typeof item === "string" ? item : item.url;
+                  if (!url) continue;
+                  let statusText = fallbackStatus;
+                  if (item && typeof item === "object" && item.status) {
+                    if (typeof item.status === "string") {
+                      statusText = item.status;
+                    } else if (item.status.text) {
+                      statusText = item.status.code
+                        ? `${item.status.code} — ${item.status.text}`
+                        : String(item.status.text);
+                    } else if (item.status.code) {
+                      statusText = `HTTP ${item.status.code}`;
+                    }
+                  }
+                  if (!brokenByUrl.has(url)) {
+                    brokenByUrl.set(url, { status: statusText, sources: new Set() });
+                  }
+                  brokenByUrl.get(url).sources.add(source.replace(/^\.?\//, ""));
+                }
+              }
+            };
+
+            ingestMap(errorMap, "Error");
+            ingestMap(timeoutMap, "Timeout");
+
+            const openIssues = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              per_page: 100,
+            });
+            const existing = openIssues.find(
+              (issue) => !issue.pull_request && issue.title === issueTitle
+            );
+
+            const today = new Date().toISOString().slice(0, 10);
+
+            if (brokenByUrl.size === 0) {
+              if (exitCode && exitCode !== "0") {
+                core.warning(
+                  `lychee exited with code ${exitCode} despite empty error map; keeping existing issue state untouched.`
+                );
+                return;
+              }
+              if (existing) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.number,
+                  body: `All external links passed on ${today} ([workflow run](${runUrl})). Auto-closing this watch issue.`,
+                });
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.number,
+                  state: "closed",
+                });
+                core.info(`Closed ${issueTitle} (#${existing.number}) — all external links healthy.`);
+              } else {
+                core.info("All external links passed; no open Link Rot Watch issue.");
+              }
+              return;
+            }
+
+            const escapeCell = (s) => String(s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+            const rows = [...brokenByUrl.entries()]
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([url, info]) => {
+                const pages = [...info.sources].sort().map((s) => `\`${s}\``).join(", ");
+                const waybackBrowse = `https://web.archive.org/web/*/${encodeURI(url)}`;
+                const waybackApi = `https://archive.org/wayback/available?url=${encodeURIComponent(url)}`;
+                return `| ${escapeCell(url)} | ${escapeCell(info.status)} | ${pages} | [Browse](${waybackBrowse}) · [API](${waybackApi}) |`;
+              });
+
+            const totalChecked = report.total ?? "n/a";
+            const body = [
+              `Automated weekly external link-rot scan ([D-08](okf/decisions.md)) detected **${brokenByUrl.size}** broken external URL(s) out of **${totalChecked}** checked on **${today}**.`,
+              "",
+              `Workflow run: ${runUrl}`,
+              "",
+              "| Broken URL | Status | Referenced In | Wayback Machine |",
+              "| --- | --- | --- | --- |",
+              ...rows,
+              "",
+              "### Suggested Remediation",
+              "- Run `python3 tools/bib.py archive` locally to populate missing `archive_url` snapshots in `content/library.toml`.",
+              "- For permanently dead bibliography links, set `status = \"archived\"` and verify `archive_url` in `content/library.toml`.",
+              "- This issue updates automatically on each weekly scan and auto-closes once all external links pass.",
+            ].join("\n");
+
+            if (existing) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+              core.info(`Updated ${issueTitle} (#${existing.number}) with ${brokenByUrl.size} broken link(s).`);
+            } else {
+              const created = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: issueTitle,
+                body,
+              });
+              core.info(`Opened ${issueTitle} (#${created.data.number}) with ${brokenByUrl.size} broken link(s).`);
+            }

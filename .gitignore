@@ -1,4 +1,13 @@
 dist/
+raw/
+vault/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Boostao Blueprint
+.agents.local.md
+CLAUDE.local.md
+.blueprint-harvest/
+*.blueprint.new
+site/okf/

@@ -2,9 +2,12 @@
 folio: "001"
 title: "After the Tutorials"
 date: "2026-12-01"
+composed_date: "2026-12-01"
 slug: "001-after-the-tutorials"
 summary: "Why this site stepped away from how-to code posts and made room for scanned paper notebooks alongside the kettlebell routine."
 tags: colophon, notebook, analog
+concepts: analog, notebook, colophon
+readings: bush-as-we-may-think, aurelius-meditations
 plate: /images/plate-000-specimen.svg
 plate_label: "Plate 00 · Specimen Sheet"
 plate_caption: "Placeholder specimen showing the paired plate-and-notes format ready for the first scanned journal page."

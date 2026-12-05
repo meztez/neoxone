@@ -1,0 +1,2 @@
+scripts/check-okf.py linguist-vendored eol=lf
+scripts/build-okf-viewer.py linguist-vendored eol=lf

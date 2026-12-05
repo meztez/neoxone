@@ -1,15 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <circle cx="32" cy="32" r="29" fill="#FBF8F1" stroke="#1C1B18" stroke-width="4.2"/>
-  <g fill="#1C1B18">
-    <rect x="11" y="30" width="5.2" height="8" rx="0.6"/>
-    <rect x="18" y="20" width="5.4" height="19.5" rx="0.6"/>
-    <rect x="25.2" y="27.5" width="5.2" height="11.5" rx="0.6"/>
-    <rect x="32.2" y="20" width="5.4" height="16.5" rx="0.6"/>
-    <rect x="39.4" y="15.5" width="5.4" height="19" rx="0.6"/>
-    <rect x="46.6" y="29" width="5.2" height="7" rx="0.6"/>
+  <style>
+    :root {
+      --nx-ink: #1b201c;
+      --nx-accent: #265745;
+      --nx-gold: #c88d19;
+      --nx-stamp: #9d3a27;
+      --nx-sky: #9ec5e3;
+      --nx-bg: #fcfaf4;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --nx-ink: #eee8db;
+        --nx-accent: #88bbd8;
+        --nx-gold: #e3b24c;
+        --nx-stamp: #e68870;
+        --nx-sky: #355568;
+        --nx-bg: #181e1a;
+      }
+    }
+  </style>
+  <defs>
+    <clipPath id="nx-ring">
+      <circle cx="32" cy="32" r="24.6"/>
+    </clipPath>
+  </defs>
+  <circle cx="32" cy="32" r="28.3" fill="var(--nx-bg)"/>
+  <g clip-path="url(#nx-ring)">
+    <rect x="6" y="6" width="52" height="39" fill="var(--nx-sky)" fill-opacity="0.3"/>
+    <rect x="11.2" y="29" width="5.2" height="19" rx="2.6" fill="var(--nx-gold)"/>
+    <rect x="18.2" y="19.5" width="5.4" height="29" rx="2.7" fill="var(--nx-gold)"/>
+    <rect x="25.3" y="26.5" width="5.2" height="22" rx="2.6" fill="var(--nx-ink)"/>
+    <rect x="32.3" y="19" width="5.4" height="28" rx="2.7" fill="var(--nx-stamp)"/>
+    <rect x="39.4" y="15.5" width="5.4" height="31" rx="2.7" fill="var(--nx-ink)"/>
+    <rect x="46.5" y="27.5" width="5.2" height="19" rx="2.6" fill="var(--nx-gold)"/>
+    <path d="M5 42 C15 47.5 24 44.5 33 39.5 C42 34.5 51 35.5 59 40.5 L59 60 L5 60 Z" fill="var(--nx-accent)"/>
+    <path d="M9 48 C19 51.5 28 49 37 44.8 C45 41.2 51 41.8 57 44.8" stroke="var(--nx-bg)" stroke-width="2.4" stroke-opacity="0.65" stroke-linecap="round"/>
   </g>
-  <clipPath id="inner-ring">
-    <circle cx="32" cy="32" r="25.5"/>
-  </clipPath>
-  <path clip-path="url(#inner-ring)" fill="#1B5DA8" d="M5 41.5 C15 47, 24 44.5, 33 39.5 C42 34.5, 51 35, 59 40 L59 60 L5 60 Z"/>
+  <circle cx="32" cy="32" r="28.3" stroke="var(--nx-ink)" stroke-width="3.6"/>
 </svg>

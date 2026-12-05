@@ -1,4 +1,4 @@
-/* Neoxone — Minimal vanilla JS (theme toggle, Kettlegrok details & timer, plate lightbox) */
+/* Neoxone — Vanilla JS (theme, Kettlegrok cues & timer, lightbox, collage rail sync, journal sort, library filter) */
 (function () {
   "use strict";
 
@@ -58,7 +58,6 @@
     var gymRoot = document.querySelector(".gym-content");
     if (!gymRoot) return;
 
-    // Make every exercise cue trigger keyboard-accessible
     var triggers = gymRoot.querySelectorAll("span[onclick]");
     triggers.forEach(function (el) {
       el.setAttribute("role", "button");
@@ -73,7 +72,6 @@
       });
     });
 
-    // Expand / Collapse all coaching cues button
     var expandBtn = document.getElementById("gym-expand-all");
     if (expandBtn) {
       var allOpen = false;
@@ -89,7 +87,6 @@
       });
     }
 
-    // Active section highlight in sticky jump bar
     var jumpLinks = Array.prototype.slice.call(document.querySelectorAll(".gym-jump a[href^='#']"));
     if (jumpLinks.length && "IntersectionObserver" in window) {
       var targets = jumpLinks
@@ -116,7 +113,6 @@
       });
     }
 
-    // Minimalist circuit work/rest timer (45s / 60s / 90s / 2m)
     var timerBar = document.getElementById("gym-timer");
     if (timerBar) {
       var display = timerBar.querySelector(".timer-display");
@@ -192,15 +188,16 @@
     }
   }
 
-  /* Scanned Journal Plate Lightbox */
+  /* Scanned Plate & Archival Clipping Lightbox */
   function initLightbox() {
     var lightbox = document.getElementById("plate-lightbox");
     if (!lightbox) return;
     var stage = lightbox.querySelector(".lightbox-stage");
+    var metaBox = lightbox.querySelector(".lightbox-meta");
     var closeBtn = lightbox.querySelector(".lightbox-close");
     var lastFocus = null;
 
-    function openLightbox(src, alt) {
+    function openLightbox(src, alt, clipMeta) {
       lastFocus = document.activeElement;
       if (stage) {
         stage.innerHTML = "";
@@ -208,6 +205,48 @@
         img.src = src;
         img.alt = alt || "Scanned journal plate";
         stage.appendChild(img);
+      }
+      if (metaBox) {
+        metaBox.innerHTML = "";
+        if (clipMeta && (clipMeta.dateLabel || clipMeta.transcription || clipMeta.translation || clipMeta.note)) {
+          var stampRow = document.createElement("div");
+          stampRow.className = "lightbox-stamp-row";
+          if (clipMeta.dateLabel) {
+            var dtEl = document.createElement("span");
+            dtEl.className = "clip-date-stamp";
+            dtEl.textContent = clipMeta.dateLabel;
+            stampRow.appendChild(dtEl);
+          }
+          if (clipMeta.lang) {
+            var lgEl = document.createElement("span");
+            lgEl.className = "clip-lang-pill";
+            lgEl.textContent = clipMeta.lang;
+            stampRow.appendChild(lgEl);
+          }
+          metaBox.appendChild(stampRow);
+
+          if (clipMeta.transcription) {
+            var tr = document.createElement("p");
+            tr.className = "lightbox-transcription";
+            tr.textContent = clipMeta.transcription;
+            metaBox.appendChild(tr);
+          }
+          if (clipMeta.translation) {
+            var gl = document.createElement("p");
+            gl.className = "lightbox-gloss";
+            gl.textContent = "EN: " + clipMeta.translation;
+            metaBox.appendChild(gl);
+          }
+          if (clipMeta.note) {
+            var nt = document.createElement("p");
+            nt.className = "lightbox-note";
+            nt.textContent = clipMeta.note;
+            metaBox.appendChild(nt);
+          }
+          metaBox.hidden = false;
+        } else {
+          metaBox.hidden = true;
+        }
       }
       lightbox.classList.add("is-open");
       lightbox.setAttribute("aria-hidden", "false");
@@ -218,6 +257,10 @@
       lightbox.classList.remove("is-open");
       lightbox.setAttribute("aria-hidden", "true");
       if (stage) stage.innerHTML = "";
+      if (metaBox) {
+        metaBox.innerHTML = "";
+        metaBox.hidden = true;
+      }
       if (lastFocus && typeof lastFocus.focus === "function") {
         lastFocus.focus();
       }
@@ -226,7 +269,41 @@
     document.querySelectorAll("[data-plate-zoom]").forEach(function (trigger) {
       trigger.addEventListener("click", function () {
         var img = trigger.querySelector("img");
-        if (img) openLightbox(img.src, img.alt);
+        var src = trigger.getAttribute("data-full-src") || (img ? img.src : "");
+        if (!src) return;
+        var alt = (img && img.alt) || trigger.getAttribute("aria-label") || "Scanned journal plate";
+        var metaLabel = trigger.getAttribute("data-clip-meta") || "";
+        var metaTrans = trigger.getAttribute("data-clip-trans") || "";
+        var clipMeta =
+          metaLabel || metaTrans
+            ? {
+                dateLabel: metaLabel,
+                lang: "",
+                transcription: metaTrans,
+                translation: "",
+                note: ""
+              }
+            : null;
+        openLightbox(src, alt, clipMeta);
+      });
+    });
+
+    document.querySelectorAll("[data-clip-zoom]").forEach(function (trigger) {
+      trigger.addEventListener("click", function () {
+        var src = trigger.getAttribute("data-clip-src");
+        if (!src) {
+          var img = trigger.querySelector("img");
+          src = img ? img.src : "";
+        }
+        if (!src) return;
+        var transcription = trigger.getAttribute("data-clip-transcription") || "";
+        openLightbox(src, transcription || "Handwritten notebook clipping", {
+          dateLabel: trigger.getAttribute("data-clip-date-label") || trigger.getAttribute("data-clip-date") || "",
+          lang: trigger.getAttribute("data-clip-lang") || "",
+          transcription: transcription,
+          translation: trigger.getAttribute("data-clip-translation") || "",
+          note: trigger.getAttribute("data-clip-note") || ""
+        });
       });
     });
 
@@ -241,9 +318,244 @@
     });
   }
 
+  /* Synchronized Sticky Collage Rail (D-04) */
+  function initCollageRail() {
+    var spread = document.querySelector("[data-collage-folio]");
+    if (!spread) return;
+
+    var anchors = Array.prototype.slice.call(spread.querySelectorAll(".collage-prose [data-clips]"));
+    var strips = Array.prototype.slice.call(spread.querySelectorAll(".collage-rail .clip-strip[data-clip-id]"));
+    var stripMap = {};
+    strips.forEach(function (s) {
+      stripMap[s.getAttribute("data-clip-id")] = s;
+    });
+
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function parseIds(el) {
+      return (el.getAttribute("data-clips") || "")
+        .split(",")
+        .map(function (s) {
+          return s.trim();
+        })
+        .filter(Boolean);
+    }
+
+    function setActiveClips(ids) {
+      var set = {};
+      ids.forEach(function (id) {
+        set[id] = true;
+      });
+      var firstMatched = null;
+      strips.forEach(function (s) {
+        var cid = s.getAttribute("data-clip-id");
+        var on = !!set[cid];
+        s.classList.toggle("is-active", on);
+        if (on && !firstMatched) firstMatched = s;
+      });
+      if (firstMatched && typeof firstMatched.scrollIntoView === "function") {
+        var rail = spread.querySelector(".collage-rail-stack");
+        if (rail && rail.scrollHeight > rail.clientHeight + 8) {
+          firstMatched.scrollIntoView({
+            block: "nearest",
+            behavior: reducedMotion ? "auto" : "smooth"
+          });
+        }
+      }
+    }
+
+    if (anchors.length && strips.length && "IntersectionObserver" in window) {
+      var visibleAnchors = new Set();
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              visibleAnchors.add(entry.target);
+            } else {
+              visibleAnchors.delete(entry.target);
+            }
+          });
+          var activeIds = [];
+          anchors.forEach(function (a) {
+            if (visibleAnchors.has(a)) {
+              parseIds(a).forEach(function (id) {
+                if (activeIds.indexOf(id) === -1) activeIds.push(id);
+              });
+            }
+          });
+          if (activeIds.length) {
+            setActiveClips(activeIds);
+          }
+        },
+        { rootMargin: "-16% 0px -52% 0px", threshold: 0.05 }
+      );
+      anchors.forEach(function (a) {
+        io.observe(a);
+      });
+      // Highlight first clip(s) initially
+      var initIds = parseIds(anchors[0]);
+      if (initIds.length) setActiveClips(initIds);
+    }
+
+    // Bidirectional hover/focus highlights
+    anchors.forEach(function (anchor) {
+      var ids = parseIds(anchor);
+      function onEnter() {
+        ids.forEach(function (id) {
+          if (stripMap[id]) stripMap[id].classList.add("is-hover");
+        });
+      }
+      function onLeave() {
+        ids.forEach(function (id) {
+          if (stripMap[id]) stripMap[id].classList.remove("is-hover");
+        });
+      }
+      anchor.addEventListener("mouseenter", onEnter);
+      anchor.addEventListener("mouseleave", onLeave);
+      anchor.addEventListener("focusin", onEnter);
+      anchor.addEventListener("focusout", onLeave);
+    });
+
+    strips.forEach(function (strip) {
+      var cid = strip.getAttribute("data-clip-id");
+      var matchingAnchors = anchors.filter(function (a) {
+        return parseIds(a).indexOf(cid) !== -1;
+      });
+      function onEnter() {
+        matchingAnchors.forEach(function (a) {
+          a.classList.add("is-clip-hover");
+        });
+      }
+      function onLeave() {
+        matchingAnchors.forEach(function (a) {
+          a.classList.remove("is-clip-hover");
+        });
+      }
+      strip.addEventListener("mouseenter", onEnter);
+      strip.addEventListener("mouseleave", onLeave);
+      strip.addEventListener("focusin", onEnter);
+      strip.addEventListener("focusout", onLeave);
+    });
+
+    // Paper / Darkroom contact-sheet toggle
+    var sheetToggle = spread.querySelector("[data-clip-sheet-toggle]");
+    if (sheetToggle) {
+      sheetToggle.addEventListener("click", function () {
+        var rawMode = spread.classList.toggle("is-raw-paper");
+        sheetToggle.setAttribute("aria-pressed", String(rawMode));
+        sheetToggle.textContent = rawMode ? "Contact sheet" : "Raw paper";
+      });
+    }
+  }
+
+  /* Field Journal Dual-Date Sort Toggle (D-10: Composed Date vs Source Era) */
+  function initJournalSort() {
+    var list = document.getElementById("journal-list");
+    var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-journal-sort]"));
+    if (!list || !buttons.length) return;
+    var statusEl = document.getElementById("journal-sort-status");
+
+    function applySort(mode) {
+      var cards = Array.prototype.slice.call(list.querySelectorAll(".journal-entry-card"));
+      cards.sort(function (a, b) {
+        if (mode === "source") {
+          var sa = a.getAttribute("data-source-date") || "";
+          var sb = b.getAttribute("data-source-date") || "";
+          if (sa !== sb) return sa < sb ? -1 : 1;
+        } else {
+          var ca = a.getAttribute("data-composed-date") || "";
+          var cb = b.getAttribute("data-composed-date") || "";
+          if (ca !== cb) return ca > cb ? -1 : 1;
+        }
+        var fa = parseInt(a.getAttribute("data-folio"), 10) || 0;
+        var fb = parseInt(b.getAttribute("data-folio"), 10) || 0;
+        return mode === "source" ? fa - fb : fb - fa;
+      });
+      cards.forEach(function (card) {
+        list.appendChild(card);
+      });
+      buttons.forEach(function (btn) {
+        var active = btn.getAttribute("data-journal-sort") === mode;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      if (statusEl) {
+        statusEl.textContent = mode === "source" ? "Oldest notebook era first" : "Newest composed first";
+      }
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applySort(btn.getAttribute("data-journal-sort") || "composed");
+      });
+    });
+  }
+
+  /* Shared Library Media & Concept Filters (/egregore/library/) */
+  function initLibraryFilter() {
+    var root = document.querySelector("[data-library-filter]");
+    var grid = document.getElementById("library-grid");
+    if (!root || !grid) return;
+
+    var cards = Array.prototype.slice.call(grid.querySelectorAll(".reading-card"));
+    var mediaBtns = Array.prototype.slice.call(root.querySelectorAll("[data-lib-media]"));
+    var conceptBtns = Array.prototype.slice.call(root.querySelectorAll("[data-lib-concept]"));
+    var countEl = document.getElementById("library-match-count");
+    var emptyEl = document.getElementById("library-empty-state");
+
+    var activeMedia = "all";
+    var activeConcept = "all";
+
+    function updateFilter() {
+      var visible = 0;
+      cards.forEach(function (card) {
+        var m = card.getAttribute("data-media") || "";
+        var cs = (card.getAttribute("data-concepts") || "").split(",").filter(Boolean);
+        var matchMedia = activeMedia === "all" || m === activeMedia;
+        var matchConcept = activeConcept === "all" || cs.indexOf(activeConcept) !== -1;
+        var show = matchMedia && matchConcept;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (countEl) {
+        countEl.textContent = "Showing " + visible + " of " + cards.length + " works";
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+      }
+    }
+
+    mediaBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeMedia = btn.getAttribute("data-lib-media") || "all";
+        mediaBtns.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+        updateFilter();
+      });
+    });
+
+    conceptBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeConcept = btn.getAttribute("data-lib-concept") || "all";
+        conceptBtns.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+        updateFilter();
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initTheme();
     initGym();
     initLightbox();
+    initCollageRail();
+    initJournalSort();
+    initLibraryFilter();
   });
 })();

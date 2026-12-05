@@ -1,0 +1,17 @@
+# Boostao Blueprint — OKF v0.3 configuration (overrides only; defaults live in check-okf.py)
+# Docs: https://github.com/Boostao/blueprint
+
+[blueprint]
+version = "1.0.0"
+
+[project]
+name = "neoxone"
+title = "Neoxone"
+repo = "meztez/neoxone"
+tier = "system"
+traits = []
+
+[paths]
+# Site content Markdown under content/ uses site-root routes (/gym/, /archive/) and
+# [[wikilinks]] validated by `build.py --check`. Keep raw/, vault/, and dist/ pruned.
+prune_dirs = ["content", "dist", "raw", "vault"]

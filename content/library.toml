@@ -1,0 +1,239 @@
+# Neoxone — Centralized Cross-Media Further Readings Registry (D-08)
+#
+# Valid media types: book | essay | video | podcast | paper | talk | wiki
+# Valid status:      live | archived
+#
+# Use `python3 tools/bib.py archive` to populate Wayback Machine archive_url snapshots.
+
+[works.bush-as-we-may-think]
+title = "As We May Think"
+creator = "Vannevar Bush"
+year = 1945
+media = "essay"
+url = "https://web.mit.edu/STS.035/www/PDFs/think.pdf"
+archive_url = "https://web.archive.org/web/20261116082621/https://web.mit.edu/STS.035/www/PDFs/think.pdf"
+status = "live"
+concepts = ["analog", "notebook", "colophon", "egregore", "mental-models"]
+why = "The original blueprint for associative trails—linking personal fragments across years rather than filing them into dead folders."
+
+[works.aurelius-meditations]
+title = "Meditations"
+creator = "Marcus Aurelius"
+year = 180
+media = "book"
+url = "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long"
+archive_url = "https://web.archive.org/web/20261203040018/https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long"
+status = "live"
+concepts = ["analog", "notebook", "discipline"]
+why = "Private campaign notebooks written strictly 'To Himself'—proof that recurring hand-written reminders sharpen judgment far better than polished manifestos."
+
+[works.victor-humane-representation]
+title = "The Humane Representation of Thought"
+creator = "Bret Victor"
+year = 2014
+media = "talk"
+url = "https://worrydream.com/TheHumaneRepresentationOfThought/"
+archive_url = "https://web.archive.org/web/20250121010201/https://worrydream.com/TheHumaneRepresentationOfThought/"
+status = "live"
+concepts = ["analog", "craft", "colophon", "situated-thought"]
+why = "A sharp reminder that physical space, paper, and embodied craft engage whole-body thinking that flat glowing rectangles quietly flatten."
+
+[works.pascal-pensees]
+title = "Pensées"
+creator = "Blaise Pascal"
+year = 1670
+media = "book"
+url = "https://www.gutenberg.org/ebooks/18269"
+archive_url = ""
+status = "live"
+concepts = ["attention", "boredom", "restraint"]
+why = "The foundational diagnosis of diversion (divertissement)—why restless minds flee quiet rooms into constant stimulation."
+
+[works.postman-amusing-ourselves]
+title = "Amusing Ourselves to Death"
+creator = "Neil Postman"
+year = 1985
+media = "wiki"
+url = "https://en.wikipedia.org/wiki/Amusing_Ourselves_to_Death"
+archive_url = ""
+status = "live"
+concepts = ["attention", "media-diet", "restraint"]
+why = "Shows how the dominant media ecology silently sets the epistemology of a culture, reshaping public and inner thought into entertainment."
+
+[works.newport-deep-questions]
+title = "Deep Questions with Cal Newport"
+creator = "Cal Newport"
+year = 2020
+media = "podcast"
+url = "https://www.thedeeplife.com/listen/"
+archive_url = "https://web.archive.org/web/20261123164911/https://www.thedeeplife.com/listen/"
+status = "live"
+concepts = ["attention", "media-diet", "analog", "craft", "restraint"]
+why = "Working dispatches on digital restraint, slow productivity, and guarding unfragmented hours for deliberate craft."
+
+[works.seneca-moral-letters]
+title = "Moral Letters to Lucilius"
+creator = "Seneca"
+year = 65
+media = "book"
+url = "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius"
+archive_url = "https://web.archive.org/web/20261122105517/https://en.wikisource.org/wiki/Moral_letters_to_Lucilius"
+status = "live"
+concepts = ["discipline", "restraint", "longevity"]
+why = "Unsentimental letters on brief, honest physical exercise (Letter 15) and rehearsing voluntary simplicity before comfort dulls judgment (Letter 18)."
+
+[works.tsatsouline-simple-and-sinister]
+title = "Kettlebell Simple & Sinister"
+creator = "Pavel Tsatsouline"
+year = 2013
+media = "book"
+url = "https://www.strongfirst.com/books-by-pavel/"
+archive_url = "https://web.archive.org/web/20230131141412/https://www.strongfirst.com/books-by-pavel/"
+status = "live"
+concepts = ["kettlebells", "training", "discipline", "longevity"]
+why = "Minimalist daily kettlebell practice built around repeatable swing and get-up fundamentals rather than gym spectacle."
+
+[works.attia-the-drive]
+title = "The Drive Podcast"
+creator = "Peter Attia"
+year = 2018
+media = "podcast"
+url = "https://peterattiamd.com/podcast/"
+archive_url = "https://web.archive.org/web/20261202121330/https://peterattiamd.com/podcast/"
+status = "live"
+concepts = ["longevity", "training", "discipline"]
+why = "Long-form physiology discussions treating strength, aerobic base, and joint stability as deliberate preparation for decades of capable movement."
+
+[works.epicurus-letter-menoeceus]
+title = "Letter to Menoeceus"
+creator = "Epicurus"
+year = -300
+media = "essay"
+url = "https://classics.mit.edu/Epicurus/menoec.html"
+archive_url = "https://web.archive.org/web/20261121232528/https://classics.mit.edu/Epicurus/menoec.html"
+status = "live"
+concepts = ["simplicity", "sufficiency", "presence"]
+why = "A crisp classical defense of plain sufficiency, quiet companionship, and separating natural necessities from manufactured cravings."
+
+[works.thoreau-walden]
+title = "Walden"
+creator = "Henry David Thoreau"
+year = 1854
+media = "book"
+url = "https://standardebooks.org/ebooks/henry-david-thoreau/walden"
+archive_url = "https://web.archive.org/web/20261104131133/https://standardebooks.org/ebooks/henry-david-thoreau/walden"
+status = "live"
+concepts = ["simplicity", "sufficiency", "analog", "presence"]
+why = "Field notes from paring daily life back to physical essentials, seasonal observation, and deliberate attention."
+
+[works.crawford-shop-class-soulcraft]
+title = "Shop Class as Soulcraft"
+creator = "Matthew B. Crawford"
+year = 2006
+media = "essay"
+url = "https://www.thenewatlantis.com/publications/shop-class-as-soulcraft"
+archive_url = "https://web.archive.org/web/20261105064546/https://www.thenewatlantis.com/publications/shop-class-as-soulcraft"
+status = "live"
+concepts = ["craft", "analog", "agency", "attention"]
+why = "Honors tangible tools, honest physical feedback, and the quiet agency gained by repairing real things instead of shuffling abstractions."
+
+[works.schwartz-paradox-of-choice]
+title = "The Paradox of Choice"
+creator = "Barry Schwartz"
+year = 2005
+media = "video"
+url = "https://www.ted.com/talks/barry_schwartz_the_paradox_of_choice"
+archive_url = "https://web.archive.org/web/20261203044219/https://www.ted.com/talks/barry_schwartz_the_paradox_of_choice"
+status = "live"
+concepts = ["simplicity", "sufficiency", "restraint", "attention"]
+why = "Demonstrates why an unbounded menu of options breeds decision paralysis and second-guessing rather than genuine freedom."
+
+[works.montaigne-essays]
+title = "Essays"
+creator = "Michel de Montaigne"
+year = 1580
+media = "book"
+url = "https://www.gutenberg.org/ebooks/3600"
+archive_url = "https://web.archive.org/web/20261108181001/https://www.gutenberg.org/ebooks/3600"
+status = "live"
+concepts = ["epistemic-humility", "situated-thought", "notebook"]
+why = "The archetype of candid self-observation, epistemic modesty ('Que sais-je?'), and watching one's own mind revise itself on paper."
+
+[works.clark-chalmers-extended-mind]
+title = "The Extended Mind"
+creator = "Andy Clark & David Chalmers"
+year = 1998
+media = "paper"
+url = "https://consc.net/papers/extended.html"
+archive_url = "https://web.archive.org/web/20261124223736/https://consc.net/papers/extended.html"
+status = "live"
+isbn_or_doi = "10.1093/analys/58.1.7"
+concepts = ["situated-thought", "mental-models", "analog", "egregore"]
+why = "Argues that notebooks, language, and trusted external artifacts actively participate in human cognition rather than merely storing outputs."
+
+[works.goffman-presentation-of-self]
+title = "The Presentation of Self in Everyday Life"
+creator = "Erving Goffman"
+year = 1956
+media = "wiki"
+url = "https://en.wikipedia.org/wiki/The_Presentation_of_Self_in_Everyday_Life"
+archive_url = "https://web.archive.org/web/20261125214757/https://en.wikipedia.org/wiki/The_Presentation_of_Self_in_Everyday_Life"
+status = "live"
+concepts = ["situated-thought", "epistemic-humility", "agency"]
+why = "Classic sociological lens on front-stage social performance versus the unguarded backstage self where quiet reflection actually happens."
+
+[works.taylor-scientific-management]
+title = "The Principles of Scientific Management"
+creator = "Frederick Winslow Taylor"
+year = 1911
+media = "book"
+url = "https://www.gutenberg.org/ebooks/6435"
+archive_url = "https://web.archive.org/web/20261111081906/https://www.gutenberg.org/ebooks/6435"
+status = "live"
+concepts = ["systems", "craft", "adaptability"]
+why = "The industrial root of the substitutability mindset: extracting tacit craft from workers' heads into standardized procedures so every seat becomes interchangeable."
+
+[works.mission-command-auftragstaktik]
+title = "Mission-type tactics (Auftragstaktik)"
+creator = "Prussian Military Reformers"
+year = 1806
+media = "wiki"
+url = "https://en.wikipedia.org/wiki/Mission-type_tactics"
+archive_url = "https://web.archive.org/web/20261124052955/https://en.wikipedia.org/wiki/Mission-type_tactics"
+status = "live"
+concepts = ["agency", "adaptability", "systems"]
+why = "The historical counterweight to rigid scripts: solving leader loss and fog of war by aligning on clear intent and raising independent judgment at every level."
+
+[works.naur-programming-as-theory-building]
+title = "Programming as Theory Building"
+creator = "Peter Naur"
+year = 1985
+media = "paper"
+url = "https://pages.cs.wisc.edu/~remzi/Naur.pdf"
+archive_url = "https://web.archive.org/web/20261201013904/https://pages.cs.wisc.edu/~remzi/Naur.pdf"
+status = "live"
+concepts = ["craft", "mental-models", "adaptability", "systems"]
+why = "Shows that a software system's true artifact is not its code or manuals but the living mental theory in its builders' heads—and why documentation alone cannot replace learners."
+
+[works.march-exploration-exploitation]
+title = "Exploration and Exploitation in Organizational Learning"
+creator = "James G. March"
+year = 1991
+media = "paper"
+url = "https://www.jstor.org/stable/2634940"
+archive_url = "https://web.archive.org/web/20251115010305/https://www.jstor.org/stable/2634940"
+status = "live"
+isbn_or_doi = "10.1287/orsc.2.1.71"
+concepts = ["adaptability", "systems", "mental-models"]
+why = "Explains how mature organizations gradually over-optimize short-term predictability (exploitation) until their capacity to learn and adapt (exploration) atrophies before a shift."
+
+[works.brooks-mythical-man-month]
+title = "The Mythical Man-Month"
+creator = "Frederick P. Brooks Jr."
+year = 1975
+media = "wiki"
+url = "https://en.wikipedia.org/wiki/The_Mythical_Man-Month"
+archive_url = "https://web.archive.org/web/20261202011825/https://en.wikipedia.org/wiki/The_Mythical_Man-Month"
+status = "live"
+concepts = ["craft", "systems", "adaptability"]
+why = "Exposes the enduring corporate fallacy that complex knowledge work decomposes into interchangeable labor units without degrading conceptual integrity."

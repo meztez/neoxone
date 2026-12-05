@@ -1,0 +1,396 @@
+# Neoxone — Public Handwritten Notebook Clippings Registry
+#
+# Privacy Firewall (D-02):
+#   Only human-vetted, cleaned archival paper strip cutouts exported from
+#   tools/studio.py enter this registry and static/clips/*.webp.
+#   Never add raw page paths, personal identifiers, or unvetted scans here.
+#
+# Schema:
+#   [clips.c-YYYY-MM-DD-slug]
+#   image = "/clips/c-YYYY-MM-DD-slug.webp"
+#   source_date = "YYYY-MM-DD"        # or "YYYY-MM" / "YYYY"
+#   lang = "fr"                       # "fr" | "en"
+#   transcription = "Verbatim handwritten text."
+#   translation = "English gloss for French clippings (omit or empty if EN)."
+#   concepts = ["analog", "notebook"]
+#   tilt = -0.6                       # subtle paper strip micro-tilt (-1.2 .. +1.2 deg)
+#   note = "Optional curator provenance note."
+
+[clips]
+
+[clips.c-2022-10-10-internet-growl-quiet-life]
+image = "/clips/c-2022-10-10-internet-growl-quiet-life.webp"
+source_date = "2022-10-10"
+lang = "fr"
+transcription = "On entend le grognement sur internet. Par contre, dans mon quotidien, c'est assez tranquille."
+translation = "You hear the growling on the internet. Yet in my day-to-day life, things are pretty quiet."
+concepts = ["attention", "media-diet", "presence"]
+tilt = -0.5
+note = "Notebook p. 6 — contrast between online noise and quiet lived reality."
+
+[clips.c-2022-10-31-start-and-avoid-distractions]
+image = "/clips/c-2022-10-31-start-and-avoid-distractions.webp"
+source_date = "2022-10-31"
+lang = "fr"
+transcription = "La meilleure façon d'avancer une tâche, c'est de travailler dessus et d'éviter les distractions."
+translation = "The best way to move a task forward is to work on it and avoid distractions."
+concepts = ["attention", "discipline", "craft"]
+tilt = 0.4
+note = "Notebook p. 18 — terse principle on starting and cutting distractions."
+
+[clips.c-2023-08-16-work-in-the-shadow]
+image = "/clips/c-2023-08-16-work-in-the-shadow.webp"
+source_date = "2023-08-16"
+lang = "en"
+transcription = "How to navigate this new world where everything you do on social media can come back and hunt you. Work in the shadow, don't share anything. Avoid posting online, reduce exposition. Be smart. Always do the right thing. Sleep well and without worries."
+concepts = ["attention", "media-diet", "restraint"]
+tilt = 0.5
+note = "Notebook p. 69 — quiet restraint online."
+translation = ""
+
+[clips.c-2024-09-28-wasting-time-distraction]
+image = "/clips/c-2024-09-28-wasting-time-distraction.webp"
+source_date = "2024-09-28"
+lang = "en"
+transcription = "Why do I feel like time is wasting away? How do I get rid of all the distraction?"
+concepts = ["attention", "media-diet", "presence"]
+tilt = -0.4
+note = "Notebook p. 75 — opening question of a distraction audit."
+translation = ""
+
+[clips.c-2025-05-16-pen-paper-and-boredom]
+image = "/clips/c-2025-05-16-pen-paper-and-boredom.webp"
+source_date = "2025-05-16"
+lang = "en"
+transcription = "Do I go back to pen & paper? Do I merge with the machines? What is it to be bored? Am I afraid to be off."
+concepts = ["analog", "attention", "boredom", "simplicity", "notebook"]
+tilt = -0.6
+note = "Notebook p. 82 — cross-theme bridge between digital attention and analog sufficiency."
+translation = ""
+
+[clips.c-2025-06-15-attention-casino]
+image = "/clips/c-2025-06-15-attention-casino.webp"
+source_date = "2025-06-15"
+lang = "en"
+transcription = "* The phone is the attention casino."
+concepts = ["attention", "media-diet", "restraint"]
+tilt = 0.7
+note = "Notebook p. 87 — single-line headline aphorism."
+translation = ""
+
+[clips.c-2025-12-07-close-undeserving-loops]
+image = "/clips/c-2025-12-07-close-undeserving-loops.webp"
+source_date = "2025-12-07"
+lang = "en"
+transcription = """
+Back to the drawing board
+- Clear up the todo list
+- Close / Remove undeserving loops (x is waste)
+"""
+concepts = ["attention", "restraint", "simplicity"]
+tilt = -0.3
+note = "Notebook p. 89 — pruning low-signal digital loops."
+translation = ""
+
+[clips.c-2022-11-16-habits-paying-off]
+image = "/clips/c-2022-11-16-habits-paying-off.webp"
+source_date = "2022-11-16"
+lang = "fr"
+transcription = "Je suis fier de moi. Je suis heureux de mes habitudes de vie. Je me suis pris en main rapidement et j'en vois les bénéfices chaque jour."
+translation = "I am proud of myself. I am happy with my daily habits. I took charge of myself quickly and I see the benefits every single day."
+concepts = ["discipline", "training", "longevity"]
+tilt = -0.4
+note = "Notebook p. 27 — early inflection point where daily physical habits begin compounding."
+
+[clips.c-2023-07-17-recovery-and-barbell-goals]
+image = "/clips/c-2023-07-17-recovery-and-barbell-goals.webp"
+source_date = "2023-07-17"
+lang = "fr"
+transcription = "Physiquement, la progression est bonne. L'épaule a retrouvé beaucoup de sa force, mais l'équilibre entre la fatigue et les blessures est pas évident. Je récupère beaucoup moins vite qu'avant et j'ai besoin de plus de repos. Je me donne comme objectif de monter à 4 roues de fromage de chaque côté sur le deadlift et de bencher avec les poids libre de 110 lbs."
+translation = "Physically, progress is solid. My shoulder has recovered much of its strength, though balancing fatigue and injuries isn't easy. I recover much more slowly than before and need more rest. I'm setting a goal to reach four plates a side on the deadlift and dumbbell-bench 110 lbs."
+concepts = ["training", "longevity", "discipline"]
+tilt = 0.4
+note = "Notebook p. 65 — recovery realism paired with barbell ambition ('4 roues de fromage' = four 45 lb plates)."
+
+[clips.c-2023-11-14-discipline-to-harmony]
+image = "/clips/c-2023-11-14-discipline-to-harmony.webp"
+source_date = "2023-11-14"
+lang = "en"
+transcription = "Short time pain. Long time gain. With achievements comes confidence; with confidence comes self-respect, with self-respect comes discipline, with discipline comes harmony, with harmony comes satisfaction / happiness."
+concepts = ["discipline", "training", "agency"]
+tilt = -0.4
+note = "Notebook p. 72 — chain from hard-won achievement to discipline and harmony."
+translation = ""
+
+[clips.c-2023-11-16-screen-off-at-eight]
+image = "/clips/c-2023-11-16-screen-off-at-eight.webp"
+source_date = "2023-11-16"
+lang = "en"
+transcription = "Go to bed earlier, shut down screen at 8:. Read from 8 to 9. Go to sleep. Wake up early. Repeat routine. Shorten eating window."
+concepts = ["discipline", "attention", "restraint", "longevity"]
+tilt = 0.5
+note = "Notebook p. 72 — cross-theme bridge uniting evening screen discipline and sleep/fasting hygiene."
+translation = ""
+
+[clips.c-2024-04-30-terrestrial-vehicle-food-media]
+image = "/clips/c-2024-04-30-terrestrial-vehicle-food-media.webp"
+source_date = "2024-04-30"
+lang = "fr"
+transcription = "Mon linge commence à être \"tight\", une réduction de l'énergie ajouté dans le système s'impose. Ce n'est pas évident de prendre soin de son véhicule terrestre. Tout comme la nourriture, je réalise qu'une surconsommation de média peut nuire à ma capacité de focus. Je devrais réserver les périodes où je…"
+translation = "My clothes are starting to feel tight; reducing the energy added into the system is overdue. It isn't easy taking care of one's terrestrial vehicle. Just like food, I realize that overconsuming media can erode my capacity to focus. I should reserve the periods where I…"
+concepts = ["longevity", "attention", "media-diet", "discipline"]
+tilt = -0.6
+note = "Notebook p. 74 — cross-theme bridge equating metabolic fuel and media diet."
+
+[clips.c-2025-06-15-refuse-painful-future]
+image = "/clips/c-2025-06-15-refuse-painful-future.webp"
+source_date = "2025-06-15"
+lang = "en"
+transcription = """
+- Hang / Squat for 1 minute at a time each day
+- Increase mobility, refuse to settle for a painful future.
+"""
+concepts = ["longevity", "training", "kettlebells", "discipline"]
+tilt = -0.4
+note = "Notebook p. 86 — daily mobility practice tied directly to Kettlegrok longevity."
+translation = ""
+
+[clips.c-2025-06-15-kettlebells-and-writing]
+image = "/clips/c-2025-06-15-kettlebells-and-writing.webp"
+source_date = "2025-06-15"
+lang = "en"
+transcription = "You have a kettlebells routine + a cardio bike use them. After physical activity, a period of time is dedicated to meditation and self-work, followed by a writing session to reiterate the aim, write down goals and help with thoughts organization."
+concepts = ["kettlebells", "training", "discipline", "analog", "notebook"]
+tilt = 0.2
+note = "Notebook p. 87 — daily morning triad uniting kettlebells, meditation, and paper writing."
+translation = ""
+
+[clips.c-2026-11-22-one-vehicle-one-life]
+image = "/clips/c-2026-11-22-one-vehicle-one-life.webp"
+source_date = "2026-11-22"
+lang = "en"
+transcription = """
+Feed the beast in you
+Improve yourself
+One vehicle, one life
+"""
+concepts = ["longevity", "training", "discipline"]
+tilt = -0.5
+note = "Notebook p. 91 — three-line motto echoing 'véhicule terrestre' two years earlier."
+translation = ""
+
+[clips.c-2022-10-20-tranquillement-pas-vite]
+image = "/clips/c-2022-10-20-tranquillement-pas-vite.webp"
+source_date = "2022-10-20"
+lang = "fr"
+transcription = "Pourquoi vouloir plus? Il n'y a pratiquement pas de stress dans ma vie et c'est parfait comme ça. Une journée à la fois, tranquillement pas vite."
+translation = "Why want more? There is practically no stress in my life, and that's perfect. One day at a time, slow and easy."
+concepts = ["simplicity", "sufficiency", "presence"]
+tilt = 0.4
+note = "Notebook p. 11 — closing cadence of a bread-baking day meditation."
+
+[clips.c-2022-11-04-infinite-inventory-of-choices]
+image = "/clips/c-2022-11-04-infinite-inventory-of-choices.webp"
+source_date = "2022-11-04"
+lang = "fr"
+transcription = "Que faire avec le temps qui nous est imparti sur cette Terre? Tant de possibilités, d'opportunités et d'activités à explorer. Devant un inventaire de choix si vaste, on pourrait être porté à figer."
+translation = "What should we do with the time allotted to us on this Earth? So many possibilities, opportunities, and activities to explore. Facing an inventory of choices so vast, one can be tempted to freeze."
+concepts = ["simplicity", "sufficiency", "attention"]
+tilt = -0.3
+note = "Notebook p. 19 — paralysis before unbounded options; echoed three years later on p. 90."
+
+[clips.c-2022-11-11-breathe-the-air-left]
+image = "/clips/c-2022-11-11-breathe-the-air-left.webp"
+source_date = "2022-11-11"
+lang = "fr"
+transcription = "C'est le temps de limiter la consommation de média et d'aller respirer l'air qui reste."
+translation = "Time to limit media consumption and go breathe the air that remains."
+concepts = ["simplicity", "presence", "media-diet", "restraint"]
+tilt = 0.6
+note = "Notebook p. 24 — cross-theme bridge from apocalyptic media noise back to presence."
+
+[clips.c-2022-11-17-everyday-tools]
+image = "/clips/c-2022-11-17-everyday-tools.webp"
+source_date = "2022-11-17"
+lang = "fr"
+transcription = "Je suis content de mon organisation. J'apprécie les objets que j'utilise quotidien. Ma machine à café, mon mélangeur, mon crayon, ce journal, mes bottes, mes claviers, ma montre, ma cuisinière."
+translation = "I'm happy with how I'm organized. I appreciate the objects I use every day: my coffee machine, my blender, my pen, this journal, my boots, my keyboards, my watch, my stove."
+concepts = ["analog", "craft", "simplicity", "sufficiency", "notebook"]
+tilt = -0.5
+note = "Notebook p. 28 — inventory of well-used daily tools."
+
+[clips.c-2023-11-21-sunlight-and-atrocity]
+image = "/clips/c-2023-11-21-sunlight-and-atrocity.webp"
+source_date = "2023-11-21"
+lang = "fr"
+transcription = "La lumière du soleil au visage, la magie de Noël. Autant de beauté qui coexiste avec des pochettes d'atrocité."
+translation = "Sunlight on the face, the magic of Christmas. So much beauty coexisting alongside pockets of atrocity."
+concepts = ["presence", "simplicity", "sufficiency"]
+tilt = 0.3
+note = "Notebook p. 71 — holding ordinary beauty alongside the harshness of the world."
+
+[clips.c-2025-06-13-you-need-nothing]
+image = "/clips/c-2025-06-13-you-need-nothing.webp"
+source_date = "2025-06-13"
+lang = "en"
+transcription = "The urge to buy stuff, to eat food, to distract the mind are all tricks you create to avoid achieving what the unconscious desire. You need nothing, you have everything."
+concepts = ["sufficiency", "simplicity", "restraint", "attention"]
+tilt = -0.4
+note = "Notebook p. 85 — consumption and distraction diagnosed as detours around sufficiency."
+translation = ""
+
+[clips.c-2025-12-24-select-the-path-forward]
+image = "/clips/c-2025-12-24-select-the-path-forward.webp"
+source_date = "2025-12-24"
+lang = "en"
+transcription = "- In the face of infinite possibilities, how to select the path forward"
+concepts = ["simplicity", "agency", "mental-models"]
+tilt = 0.5
+note = "Notebook p. 90 — three-year echo of the Nov 2022 choice-paralysis entry."
+translation = ""
+
+[clips.c-2022-10-08-forged-by-environment]
+image = "/clips/c-2022-10-08-forged-by-environment.webp"
+source_date = "2022-10-08"
+lang = "fr"
+transcription = "Épiphanie sur l'humain et ses motivations, on est forgé par des conditions de notre environnement. Jusqu'à dans notre façon de penser et d'agir."
+translation = "Epiphany about humans and their motivations: we are forged by the conditions of our environment—right down to the way we think and act."
+concepts = ["situated-thought", "mental-models"]
+tilt = -0.4
+note = "Notebook p. 5 — earliest statement of situated cognition in the notebook."
+
+[clips.c-2022-11-20-question-my-opinions]
+image = "/clips/c-2022-11-20-question-my-opinions.webp"
+source_date = "2022-11-20"
+lang = "fr"
+transcription = "Je dois réévaluer toutes mes positions et me questionner sur le pourquoi de mes opinions. Comme le dit Lex, on a pas le choix d'être humble."
+translation = "I have to re-evaluate all my positions and question why I hold my opinions. As Lex puts it, we have no choice but to stay humble."
+concepts = ["epistemic-humility", "situated-thought"]
+tilt = 0.4
+note = "Notebook p. 29 — epistemic humility after reflecting on information asymmetry."
+
+[clips.c-2023-08-07-play-without-audience]
+image = "/clips/c-2023-08-07-play-without-audience.webp"
+source_date = "2023-08-07"
+lang = "fr"
+transcription = "Seul, c'est assez molo. Je me joue moi-même dans ma tête avec mes idées. C'est une pièce de théâtre sans public. Est-ce que la pièce de théâtre existe vraiment"
+translation = "Alone, it's quieter. I act out myself inside my head with my ideas—a play without an audience. Does a play really exist [without an audience?]"
+concepts = ["situated-thought", "mental-models", "egregore"]
+tilt = -0.5
+note = "Notebook p. 67 — solitary inner theater versus shared dialogue."
+
+[clips.c-2023-11-16-body-brain-agency]
+image = "/clips/c-2023-11-16-body-brain-agency.webp"
+source_date = "2023-11-16"
+lang = "en"
+transcription = "When words trigger you, you are letting someone else control how you think/feel. You decide how you act as much as how you think. Body/brain agency. No sound can hurt you if you do not let them. Let go of your ego, enjoy the growth."
+concepts = ["agency", "discipline", "mental-models"]
+tilt = 0.3
+note = "Notebook p. 72 — Stoic sovereignty over external words and ego."
+translation = ""
+
+[clips.c-2024-01-20-anxiety-check-engine]
+image = "/clips/c-2024-01-20-anxiety-check-engine.webp"
+source_date = "2024-01-20"
+lang = "fr"
+transcription = "L'anxiété, c'est un check engine."
+translation = "Anxiety is a check-engine light."
+concepts = ["mental-models", "agency"]
+tilt = -0.7
+note = "Notebook p. 74 — one-line diagnostic metaphor."
+
+[clips.c-2024-12-29-locally-computed-thoughts-diagram]
+image = "/clips/c-2024-12-29-locally-computed-thoughts-diagram.webp"
+source_date = "2024-12-29"
+lang = "en"
+transcription = "My thoughts / Our thoughts? My thoughts are the locally computed output of a complex model of reality based on a limited sampling of every other model doing the same. Insane and refreshing. [Hand-drawn weighted graph diagram: thoughts = sum(w_i * e_i), with 'will' tuning w_i]"
+concepts = ["egregore", "mental-models", "situated-thought", "agency"]
+tilt = 0.2
+note = "Notebook p. 78 — signature hand-drawn weighted model diagram; philosophical origin of the Egregore."
+translation = ""
+
+[clips.c-2025-05-29-borrowed-opinions]
+image = "/clips/c-2025-05-29-borrowed-opinions.webp"
+source_date = "2025-05-29"
+lang = "en"
+transcription = "Stop engaging with the digital realm, limit what you take in. Listen way more, keep your opinion to yourself, it's not even yours to begin with. Take time to reflect and pounder before taking actions. Follow your…"
+concepts = ["epistemic-humility", "situated-thought", "media-diet", "restraint"]
+tilt = -0.3
+note = "Notebook p. 83 — cross-theme bridge linking digital restraint and borrowed opinions."
+translation = ""
+
+[clips.c-2025-08-29-idea-recycling]
+image = "/clips/c-2025-08-29-idea-recycling.webp"
+source_date = "2025-08-29"
+lang = "fr"
+transcription = "Consommation d'idées, recyclage d'idées, quel est l'objectif? Qui profite?"
+translation = "Consumption of ideas, recycling of ideas—what is the objective? Who profits?"
+concepts = ["epistemic-humility", "media-diet", "egregore"]
+tilt = 0.5
+note = "Notebook p. 89 — two-line question on idea circulation and incentives."
+
+[clips.c-2022-11-20-rational-in-context]
+image = "/clips/c-2022-11-20-rational-in-context.webp"
+source_date = "2022-11-20"
+lang = "fr"
+transcription = "...conversation avec Lex Fridman. Cette nouvelle perspective, que les gens sont rationnels dans le contexte où ils opèrent. L'asymétrie d'information cause la discorde, la solution est inévitablement le dialogue si on souhaite une résolution à long terme."
+translation = "...conversations with Lex Fridman. This fresh perspective: people are rational within the context in which they operate. Information asymmetry causes discord; the solution is inevitably dialogue if we want lasting resolution."
+concepts = ["situated-thought", "epistemic-humility", "systems", "agency"]
+tilt = -0.4
+note = "Notebook p. 29 — steel-manning differing institutional incentives before debating them."
+
+[clips.c-2022-12-07-adversity-and-character]
+image = "/clips/c-2022-12-07-adversity-and-character.webp"
+source_date = "2022-12-07"
+lang = "fr"
+transcription = "Le ciel est gris ce matin. J'ai assez bien dormi, mon environnement est propice au calme. Quel est l'importance d'accomplir des choses difficiles pour soi-même sur le développement personnel? L'adversité est, selon moi, nécessaire pour produire des individus d'exception. Sortir de zone de confort, repousser ses limites, ne pas se mentir à soi-même, s'auto-critiquer. Accepter que c'est difficile, refuser d'abandonner, pousser malgré la douleur. Je pense que c'est dans cette zone qu'on découvre qui on est réellement. Gym / Dek / Travail."
+translation = "Grey sky this morning. Slept fairly well; my surroundings are calm. How important is doing hard things for personal growth? Adversity, in my view, is necessary to produce exceptional individuals. Stepping out of the comfort zone, pushing your limits, refusing to lie to yourself, self-critique. Accepting that it is hard, refusing to quit, pushing through discomfort. I think it's in that zone that you discover who you really are. Gym / Dek / Work."
+concepts = ["agency", "discipline", "craft", "adaptability"]
+tilt = 0.4
+note = "Notebook p. 41 — voluntary difficulty applied across training, sport, and work."
+
+[clips.c-2024-01-20-anxiety-to-action]
+image = "/clips/c-2024-01-20-anxiety-to-action.webp"
+source_date = "2024-01-20"
+lang = "fr"
+transcription = "L'anxiété peut nous amener à déconnecter, fuir parce qu'on ose pas dire pour ne pas déplaire. Lorsque je vie de l'anxiété, je me mets en action, j'engage mon côté cartésien."
+translation = "Anxiety can make us disconnect and flee because we don't dare speak up for fear of displeasing. When I feel anxiety, I move into action—I engage my Cartesian side."
+concepts = ["agency", "adaptability", "mental-models"]
+tilt = -0.5
+note = "Notebook p. 74 — speaking candidly and turning anxiety into structured action."
+
+[clips.c-2025-12-24-momentum-and-powers]
+image = "/clips/c-2025-12-24-momentum-and-powers.webp"
+source_date = "2025-12-24"
+lang = "en"
+transcription = """
+- Actions create momentum, momentum is speed
+- Dichotomy between realizing your powers and choosing to use them.
+"""
+concepts = ["agency", "adaptability", "craft", "discipline"]
+tilt = 0.5
+note = "Notebook p. 90 — agency as the bridge between knowing what is possible and choosing to act."
+translation = ""
+
+[clips.c-2022-11-03-actor-or-observer]
+image = "/clips/c-2022-11-03-actor-or-observer.webp"
+source_date = "2022-11-03"
+lang = "fr"
+transcription = "...mais je demande si, à mon âge, je suis encore un acteur de changement ou si je tombe dans la catégorie observateur. Je peux travailler pour l'unité au lieu d'encourager la segmentation? En même temps, mon cercle d'influence est plutôt petit. Tant qu'on aura de l'amour..."
+translation = "...yet I wonder whether, at my age, I am still an actor of change or slipping into the observer category. Can I work toward unity instead of feeding division? At the same time, my circle of influence is rather small. As long as there is love..."
+concepts = ["agency", "systems", "epistemic-humility"]
+tilt = -0.3
+note = "Notebook p. 17 — choosing active stewardship inside a finite circle of influence."
+
+[clips.c-2025-12-24-start-now-boundaries]
+image = "/clips/c-2025-12-24-start-now-boundaries.webp"
+source_date = "2025-12-24"
+lang = "en"
+transcription = """
+- I do not need to hold the universe of other people up.
+- Best time to start is always now.
+"""
+concepts = ["agency", "adaptability", "restraint"]
+tilt = 0.3
+note = "Notebook p. 90 — clear boundaries on responsibility paired with immediate bias to action."
+translation = ""
