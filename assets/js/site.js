@@ -119,69 +119,196 @@
       var toggleBtn = timerBar.querySelector("[data-timer-toggle]");
       var resetBtn = timerBar.querySelector("[data-timer-reset]");
       var presetBtns = timerBar.querySelectorAll("[data-timer-preset]");
+      var announceEl = document.getElementById("gym-timer-announce");
+
+      var splash = document.getElementById("gym-timer-splash");
+      var splashDisplay = splash ? splash.querySelector("[data-splash-display]") : null;
+      var splashStatus = splash ? splash.querySelector("[data-splash-status]") : null;
+      var splashDismiss = splash ? splash.querySelector("[data-splash-dismiss]") : null;
 
       var presetSeconds = 45;
       var remaining = presetSeconds;
+      var state = "idle"; // "idle" | "running" | "paused" | "done"
+      var endTime = 0;
+      var pausedRemainingMs = 0;
       var intervalId = null;
+      var announceTimerId = null;
 
       function fmt(sec) {
-        var m = Math.floor(sec / 60);
-        var s = sec % 60;
+        var safe = Math.max(0, sec);
+        var m = Math.floor(safe / 60);
+        var s = safe % 60;
         return m + ":" + (s < 10 ? "0" + s : String(s));
       }
 
-      function renderTimer() {
-        display.textContent = fmt(remaining);
+      function announce(msg) {
+        if (!announceEl) return;
+        if (announceTimerId !== null) {
+          clearTimeout(announceTimerId);
+          announceTimerId = null;
+        }
+        announceEl.textContent = "";
+        if (msg) {
+          announceTimerId = window.setTimeout(function () {
+            announceEl.textContent = msg;
+            announceTimerId = null;
+          }, 20);
+        }
       }
 
-      function stopTimer() {
+      function clearTick() {
         if (intervalId !== null) {
           clearInterval(intervalId);
           intervalId = null;
         }
-        timerBar.classList.remove("is-running");
-        toggleBtn.textContent = "Start";
+      }
+
+      function renderTimer() {
+        var formatted = fmt(remaining);
+        display.textContent = formatted;
+
+        timerBar.classList.toggle("is-running", state === "running");
+        timerBar.classList.toggle("is-paused", state === "paused");
+        timerBar.classList.toggle("is-done", state === "done");
+        toggleBtn.textContent = state === "running" ? "Pause" : "Start";
+
+        if (splash) {
+          var isVisible = state !== "idle";
+          splash.hidden = !isVisible;
+          splash.classList.toggle("is-visible", isVisible);
+          splash.classList.toggle("is-running", state === "running");
+          splash.classList.toggle("is-paused", state === "paused");
+          splash.classList.toggle("is-done", state === "done");
+
+          if (splashDisplay) {
+            splashDisplay.textContent = formatted;
+          }
+          if (splashStatus) {
+            if (state === "paused") {
+              splashStatus.textContent = "Paused";
+            } else if (state === "done") {
+              splashStatus.textContent = "Rest Done";
+            } else {
+              splashStatus.textContent = "";
+            }
+          }
+          if (splashDismiss) {
+            splashDismiss.hidden = state !== "done";
+          }
+
+          var ratio = 0;
+          if (state !== "done" && presetSeconds > 0) {
+            ratio = Math.max(0, Math.min(1, remaining / presetSeconds));
+          }
+          splash.style.setProperty("--timer-progress", ratio.toFixed(4));
+        }
+      }
+
+      function resetToIdle(shouldAnnounce) {
+        clearTick();
+        state = "idle";
+        endTime = 0;
+        pausedRemainingMs = 0;
+        remaining = presetSeconds;
+        renderTimer();
+        if (shouldAnnounce) {
+          announce("Rest timer reset to " + fmt(remaining));
+        }
+      }
+
+      function completeTimer() {
+        clearTick();
+        state = "done";
+        endTime = 0;
+        pausedRemainingMs = 0;
+        remaining = 0;
+        renderTimer();
+        announce("Rest timer complete");
+      }
+
+      function tick() {
+        var msLeft = endTime - Date.now();
+        var nextRemaining = Math.max(0, Math.ceil(msLeft / 1000));
+        if (nextRemaining <= 0) {
+          completeTimer();
+          return;
+        }
+        if (nextRemaining !== remaining) {
+          remaining = nextRemaining;
+          renderTimer();
+        }
+      }
+
+      function startTimer() {
+        clearTick();
+        var wasPaused = state === "paused";
+        if (state === "done" || remaining <= 0) {
+          remaining = presetSeconds;
+          pausedRemainingMs = 0;
+        }
+        var durationMs = wasPaused && pausedRemainingMs > 0 ? pausedRemainingMs : remaining * 1000;
+        endTime = Date.now() + durationMs;
+        pausedRemainingMs = 0;
+        state = "running";
+        renderTimer();
+        announce((wasPaused ? "Rest timer resumed: " : "Rest timer started: ") + fmt(remaining));
+        intervalId = setInterval(tick, 200);
+      }
+
+      function pauseTimer() {
+        clearTick();
+        pausedRemainingMs = Math.max(0, endTime - Date.now());
+        if (pausedRemainingMs <= 0) {
+          completeTimer();
+          return;
+        }
+        remaining = Math.ceil(pausedRemainingMs / 1000);
+        state = "paused";
+        renderTimer();
+        announce("Rest timer paused at " + fmt(remaining));
       }
 
       presetBtns.forEach(function (btn) {
         btn.addEventListener("click", function () {
-          stopTimer();
-          timerBar.classList.remove("is-done");
           presetSeconds = parseInt(btn.getAttribute("data-timer-preset"), 10) || 45;
-          remaining = presetSeconds;
           presetBtns.forEach(function (b) {
             b.classList.toggle("is-selected", b === btn);
           });
-          renderTimer();
+          resetToIdle(false);
         });
       });
 
       toggleBtn.addEventListener("click", function () {
-        if (intervalId !== null) {
-          stopTimer();
-          return;
+        if (state === "running") {
+          pauseTimer();
+        } else {
+          startTimer();
         }
-        if (remaining <= 0) {
-          remaining = presetSeconds;
-        }
-        timerBar.classList.remove("is-done");
-        timerBar.classList.add("is-running");
-        toggleBtn.textContent = "Pause";
-        intervalId = setInterval(function () {
-          remaining -= 1;
-          renderTimer();
-          if (remaining <= 0) {
-            stopTimer();
-            timerBar.classList.add("is-done");
-          }
-        }, 1000);
       });
 
       resetBtn.addEventListener("click", function () {
-        stopTimer();
-        timerBar.classList.remove("is-done");
-        remaining = presetSeconds;
-        renderTimer();
+        resetToIdle(true);
+      });
+
+      if (splashDismiss) {
+        splashDismiss.addEventListener("click", function (e) {
+          e.stopPropagation();
+          resetToIdle(true);
+        });
+      }
+
+      if (splash) {
+        splash.addEventListener("click", function () {
+          if (state === "done") {
+            resetToIdle(true);
+          }
+        });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && state === "done" && !document.querySelector(".lightbox.is-open")) {
+          resetToIdle(true);
+        }
       });
 
       renderTimer();
@@ -437,15 +564,73 @@
       strip.addEventListener("focusout", onLeave);
     });
 
-    // Paper / Darkroom contact-sheet toggle
-    var sheetToggle = spread.querySelector("[data-clip-sheet-toggle]");
-    if (sheetToggle) {
-      sheetToggle.addEventListener("click", function () {
-        var rawMode = spread.classList.toggle("is-raw-paper");
-        sheetToggle.setAttribute("aria-pressed", String(rawMode));
-        sheetToggle.textContent = rawMode ? "Contact sheet" : "Raw paper";
+    // Paper / Darkroom contact-sheet toggle (synced across desktop rail & mobile folio bar)
+    var sheetToggles = Array.prototype.slice.call(spread.querySelectorAll("[data-clip-sheet-toggle]"));
+    if (sheetToggles.length) {
+      sheetToggles.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var rawMode = spread.classList.toggle("is-raw-paper");
+          sheetToggles.forEach(function (other) {
+            other.setAttribute("aria-pressed", String(rawMode));
+            other.textContent = rawMode ? "Contact sheet" : "Raw paper";
+          });
+        });
       });
     }
+  }
+
+  /* Unified mobile Human Ink [Ink | Text] view switcher */
+  function initInkViewSwitchers() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll("blockquote.ink-quote.has-mobile-cutout"));
+    if (!cards.length) return;
+    var allBtns = Array.prototype.slice.call(document.querySelectorAll("[data-ink-all]"));
+
+    function setCardMode(card, mode) {
+      var next = mode === "text" ? "text" : "ink";
+      card.setAttribute("data-ink-view", next);
+      card.querySelectorAll("[data-ink-mode]").forEach(function (btn) {
+        var active = btn.getAttribute("data-ink-mode") === next;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    function syncAllButtons() {
+      if (!allBtns.length) return;
+      var allInk = cards.every(function (c) {
+        return c.getAttribute("data-ink-view") !== "text";
+      });
+      var allText = cards.every(function (c) {
+        return c.getAttribute("data-ink-view") === "text";
+      });
+      allBtns.forEach(function (btn) {
+        var m = btn.getAttribute("data-ink-all");
+        var active = (m === "ink" && allInk) || (m === "text" && allText);
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    cards.forEach(function (card) {
+      card.querySelectorAll("[data-ink-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setCardMode(card, btn.getAttribute("data-ink-mode"));
+          syncAllButtons();
+        });
+      });
+    });
+
+    allBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var mode = btn.getAttribute("data-ink-all") === "text" ? "text" : "ink";
+        cards.forEach(function (card) {
+          setCardMode(card, mode);
+        });
+        syncAllButtons();
+      });
+    });
+
+    syncAllButtons();
   }
 
   /* Field Journal Dual-Date Sort Toggle (D-10: Composed Date vs Source Era) */
@@ -555,6 +740,7 @@
     initGym();
     initLightbox();
     initCollageRail();
+    initInkViewSwitchers();
     initJournalSort();
     initLibraryFilter();
   });

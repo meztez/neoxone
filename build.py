@@ -82,6 +82,17 @@ LIGHTBOX_MARKUP = """<div id="plate-lightbox" class="lightbox" role="dialog" ari
   </div>
 </div>"""
 
+TIMER_SPLASH_MARKUP = """<aside id="gym-timer-splash" class="timer-splash" aria-label="Rest timer countdown" hidden>
+  <div class="timer-splash-head">
+    <span class="timer-splash-status" data-splash-status></span>
+    <button class="timer-splash-dismiss" type="button" data-splash-dismiss aria-label="Dismiss completed timer" title="Dismiss (Esc)" hidden>&times;</button>
+  </div>
+  <div class="timer-splash-value" data-splash-display>0:45</div>
+  <div class="timer-splash-track" aria-hidden="true">
+    <div class="timer-splash-bar" data-splash-bar></div>
+  </div>
+</aside>"""
+
 
 def slugify(text: str) -> str:
     s = text.lower().strip()
@@ -257,7 +268,7 @@ def render_mobile_clip_inline(clips: list[dict[str, Any]], ctx: MarkdownContext 
         cid = c.get("id", "")
         if not c.get("image") or not cid or cid in seen_local:
             continue
-        if ctx is not None and cid in ctx.emitted_mobile_clips:
+        if ctx is not None and (cid in ctx.emitted_mobile_clips or cid in ctx.ink_block_clips):
             continue
         seen_local.add(cid)
         if ctx is not None:
@@ -301,6 +312,8 @@ class MarkdownContext:
     wikilink_targets: list[str] = field(default_factory=list)
     referenced_clips: list[str] = field(default_factory=list)
     emitted_mobile_clips: set[str] = field(default_factory=set)
+    ink_block_clips: set[str] = field(default_factory=set)
+    ink_cutout_count: int = 0
     cited_readings: list[str] = field(default_factory=list)
     citation_numbers: dict[str, int] = field(default_factory=dict)
     citation_occ: dict[str, int] = field(default_factory=dict)
@@ -474,9 +487,30 @@ def render_ink_blockquote(clip_id: str, quote_lines: list[str], ctx: MarkdownCon
         if quote_lines
         else html.escape(clip["transcription"])
     )
+    has_cutout = bool(clip.get("image"))
+    if has_cutout and ctx is not None:
+        ctx.ink_cutout_count += 1
     zoom_btn = (
         f'<button type="button" class="ink-stamp-btn" {clip_zoom_attrs(clip)}>Inspect cutout</button>'
-        if clip.get("image")
+        if has_cutout
+        else ""
+    )
+    view_switch = (
+        '    <div class="ink-view-switch" role="group" aria-label="Switch between handwritten cutout and typed text">\n'
+        '      <button type="button" class="ink-view-btn is-active" data-ink-mode="ink" aria-pressed="true">Ink</button>\n'
+        '      <button type="button" class="ink-view-btn" data-ink-mode="text" aria-pressed="false">Text</button>\n'
+        '    </div>\n'
+        if has_cutout
+        else ""
+    )
+    alt = clip["transcription"] or f'Notebook clipping {clip["id"]}'
+    cutout_html = (
+        f'  <div class="ink-quote-cutout">\n'
+        f'    <button type="button" class="clip-strip-trigger" {clip_zoom_attrs(clip)} aria-label="Inspect full-resolution clipping ({html.escape(date_label, quote=True)})">\n'
+        f'      <img src="{html.escape(clip["image"], quote=True)}" alt="{html.escape(alt, quote=True)}" loading="lazy" />\n'
+        f'    </button>\n'
+        f'  </div>\n'
+        if has_cutout
         else ""
     )
     gloss_html = (
@@ -484,24 +518,49 @@ def render_ink_blockquote(clip_id: str, quote_lines: list[str], ctx: MarkdownCon
         if clip.get("translation")
         else ""
     )
-    block = (
-        f'<blockquote class="ink-quote collage-anchor" data-clips="{html.escape(clip_id, quote=True)}" data-clip-id="{html.escape(clip_id, quote=True)}">\n'
+    extra_cls = " has-mobile-cutout" if has_cutout else ""
+    extra_attr = ' data-ink-view="ink"' if has_cutout else ""
+    return (
+        f'<blockquote class="ink-quote collage-anchor{extra_cls}" data-clips="{html.escape(clip_id, quote=True)}" data-clip-id="{html.escape(clip_id, quote=True)}"{extra_attr}>\n'
         f'  <div class="ink-quote-stamp">\n'
         f'    <span class="ink-badge">Human Ink</span>\n'
         f'    <span class="ink-date" title="{html.escape(clip["source_date"], quote=True)}">{html.escape(date_label)}</span>\n'
         f'    <span class="clip-lang-pill">{html.escape(lang_label)}</span>\n'
         f'    {zoom_btn}\n'
+        f'{view_switch}'
         f'  </div>\n'
+        f'{cutout_html}'
         f'  <p class="ink-quote-text">{quote_html}</p>{gloss_html}\n'
         f"</blockquote>"
     )
-    mobile_inline = render_mobile_clip_inline([clip], ctx=ctx)
-    return f"{block}\n{mobile_inline}" if mobile_inline else block
 
 
 def render_markdown(md: str, ctx: MarkdownContext | None = None) -> str:
     """Stdlib Markdown renderer with Egregore Folio primitives."""
     lines = md.replace("\r\n", "\n").splitlines()
+    if ctx is not None and ctx.enable_egregore_primitives:
+        in_fence = False
+        in_bq = False
+        for raw_line in lines:
+            s = raw_line.strip()
+            if s.startswith("```"):
+                in_fence = not in_fence
+                in_bq = False
+                continue
+            if in_fence:
+                continue
+            if s.startswith(">"):
+                if not in_bq:
+                    q_body = s[1:].lstrip()
+                    im = re.match(r"^\[!ink\s+([A-Za-z0-9._-]+)\]\s*$", q_body)
+                    if im:
+                        cid = im.group(1).strip()
+                        c = ctx.clips.get(cid)
+                        if c and c.get("image"):
+                            ctx.ink_block_clips.add(cid)
+                in_bq = True
+            else:
+                in_bq = False
     out: list[str] = []
     i = 0
     n = len(lines)
@@ -1649,6 +1708,7 @@ def build() -> dict[str, Any]:
         diagnostics["unresolved_readings"].extend(ctx.unresolved_readings)
 
         entry["referenced_clips"] = list(ctx.referenced_clips)
+        entry["ink_cutout_count"] = ctx.ink_cutout_count
         entry["cited_readings"] = list(ctx.cited_readings)
         entry["citation_numbers"] = dict(ctx.citation_numbers)
         entry["wikilink_targets"] = list(ctx.wikilink_targets)
@@ -2083,9 +2143,10 @@ def build() -> dict[str, Any]:
       <button class="timer-chip" type="button" data-timer-preset="60">60s</button>
       <button class="timer-chip" type="button" data-timer-preset="90">90s</button>
       <button class="timer-chip" type="button" data-timer-preset="120">2m</button>
-      <span class="timer-display" aria-live="polite">0:45</span>
+      <span class="timer-display" role="timer" aria-live="off">0:45</span>
       <button class="timer-action" type="button" data-timer-toggle>Start</button>
       <button class="timer-action" type="button" data-timer-reset>Reset</button>
+      <span id="gym-timer-announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
     </div>
   </div>
 </div>
@@ -2102,6 +2163,7 @@ def build() -> dict[str, Any]:
         active_nav="gym",
         canonical_path="/gym/",
         body_html=gym_body,
+        extra_after_main=TIMER_SPLASH_MARKUP,
     )
     write_page("gym/index.html", gym_page)
     write_page("gym/kettlegrok.html", gym_page)
@@ -2220,8 +2282,24 @@ def build() -> dict[str, Any]:
 
         # Individual Folio Page
         if resolved_clips:
+            ink_count = entry.get("ink_cutout_count", 0)
+            mobile_bar_html = (
+                f"""  <div class="mobile-folio-bar" role="region" aria-label="Notebook clipping display controls">
+    <div class="mobile-folio-group">
+      <span class="mobile-folio-label">All ({ink_count})</span>
+      <div class="ink-view-switch" role="group" aria-label="Switch all clippings between handwritten cutout and typed text">
+        <button type="button" class="ink-view-btn is-active" data-ink-all="ink" aria-pressed="true">Ink</button>
+        <button type="button" class="ink-view-btn" data-ink-all="text" aria-pressed="false">Text</button>
+      </div>
+    </div>
+    <button type="button" class="tool-btn clip-sheet-toggle clip-sheet-toggle--mobile" data-clip-sheet-toggle aria-pressed="false" title="Toggle raw paper vs darkroom contact-sheet styling">Raw paper</button>
+  </div>
+"""
+                if ink_count > 0
+                else ""
+            )
             entry_body_inner = f"""<div class="collage-spread" data-collage-folio>
-  <article class="prose collage-prose">
+{mobile_bar_html}  <article class="prose collage-prose">
 {entry["body_html"]}
   </article>
   {render_collage_rail(resolved_clips)}
