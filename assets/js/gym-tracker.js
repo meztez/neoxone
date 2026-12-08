@@ -15,7 +15,7 @@
     howtek_1_6: 0.25, // KB Plank Drag (weighted plank base)
     howtek_2_5: 0.85, // Jump Squats
     howtek_2_6: 0.50, // Mountain Climbers
-    howtek_3_1: 0.95, // Chin-ups
+    howtek_3_1: 0.60, // Chin-ups (inverted tabletop pull angle, feet on floor)
     howtek_3_5: 0.50, // Superman Holds
     howtek_3_6: 0.35, // Bicycle Crunches
     howtek_4_5: 0.85, // Burpees
