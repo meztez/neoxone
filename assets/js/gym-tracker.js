@@ -22,7 +22,7 @@
     howtek_4_6: 0.50, // Plank with Shoulder Taps
     howtek_5_2: 0.75, // Pike Push-ups
     howtek_5_6: 0.35, // Leg Raises
-    howtek_6_1: 0.95, // Pull-ups
+    howtek_6_1: 0.60, // Pull-ups (inverted tabletop pull angle, feet on floor)
     howtek_6_5: 0.65, // Push-ups
     howtek_6_6: 0.45  // Stability Ball Hamstring Curls
   };
