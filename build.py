@@ -71,10 +71,20 @@ var d=(s==='dark'||s==='light')?s:(window.matchMedia&&window.matchMedia('(prefer
 document.documentElement.setAttribute('data-theme',d);}catch(e){}})();
 </script>"""
 
-EGREGORE_HEAD_CSS = '  <link rel="stylesheet" href="/assets/css/egregore.css" />'
-EGREGORE_SCRIPT_JS = '  <script src="/assets/js/egregore.js" defer></script>'
-GYM_TRACKER_HEAD_CSS = '  <link rel="stylesheet" href="/assets/css/gym-tracker.css" />'
-GYM_TRACKER_SCRIPT_JS = '  <script src="/assets/js/gym-tracker.js" defer></script>'
+def asset_url(rel_path: str) -> str:
+    """Return a cache-busted /assets/<rel_path>?v=<sha256[:8]> URL for an asset file."""
+    clean = rel_path.lstrip("/")
+    fp = ASSETS / clean
+    if fp.is_file():
+        digest = hashlib.sha256(fp.read_bytes()).hexdigest()[:8]
+        return f"/assets/{clean}?v={digest}"
+    return f"/assets/{clean}"
+
+
+EGREGORE_HEAD_CSS = f'  <link rel="stylesheet" href="{asset_url("css/egregore.css")}" />'
+EGREGORE_SCRIPT_JS = f'  <script src="{asset_url("js/egregore.js")}" defer></script>'
+GYM_TRACKER_HEAD_CSS = f'  <link rel="stylesheet" href="{asset_url("css/gym-tracker.css")}" />'
+GYM_TRACKER_SCRIPT_JS = f'  <script src="{asset_url("js/gym-tracker.js")}" defer></script>'
 
 LIGHTBOX_MARKUP = """<div id="plate-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Scanned notebook viewer">
   <div class="lightbox-inner">
@@ -904,7 +914,7 @@ def render_shell(
   <link rel="alternate icon" href="/favicon.ico" type="image/x-icon" />
   <link rel="alternate" type="application/rss+xml" title="Neoxone RSS" href="/index.xml" />
   {THEME_INIT_SCRIPT}
-  <link rel="stylesheet" href="/assets/css/style.css" />{head_extra}
+  <link rel="stylesheet" href="{asset_url("css/style.css")}" />{head_extra}
 </head>
 <body>
   <div class="top-rule" aria-hidden="true"></div>
@@ -955,7 +965,7 @@ def render_shell(
     </div>
   </footer>
 
-  <script src="/assets/js/site.js" defer></script>{scripts_extra}
+  <script src="{asset_url("js/site.js")}" defer></script>{scripts_extra}
 </body>
 </html>
 """

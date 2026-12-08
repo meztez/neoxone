@@ -1391,13 +1391,22 @@
     }
 
     function maybeTriggerAutoRest() {
-      if (
-        window.NeoxoneGymTimer &&
-        typeof window.NeoxoneGymTimer.isAutoEnabled === "function" &&
-        window.NeoxoneGymTimer.isAutoEnabled()
-      ) {
-        window.NeoxoneGymTimer.startRest();
+      if (window.NeoxoneGymTimer && typeof window.NeoxoneGymTimer.isAutoEnabled === "function") {
+        if (window.NeoxoneGymTimer.isAutoEnabled()) {
+          window.NeoxoneGymTimer.startRest();
+        }
+        return;
       }
+      // Fallback only when site.js was served from an older cache without NeoxoneGymTimer
+      var autoBtn = document.querySelector("[data-timer-auto]");
+      var isOn = autoBtn ? autoBtn.getAttribute("aria-pressed") !== "false" : true;
+      if (!isOn) return;
+      var timerBar = document.getElementById("gym-timer");
+      if (!timerBar) return;
+      var resetBtn = timerBar.querySelector("[data-timer-reset]");
+      var toggleBtn = timerBar.querySelector("[data-timer-toggle]");
+      if (resetBtn) resetBtn.click();
+      if (toggleBtn) toggleBtn.click();
     }
 
     function recordWeighIn(kg, silent) {

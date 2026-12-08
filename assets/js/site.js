@@ -155,7 +155,17 @@
       var splashStatus = splash ? splash.querySelector("[data-splash-status]") : null;
       var splashDismiss = splash ? splash.querySelector("[data-splash-dismiss]") : null;
 
+      var PRESET_KEY = "neoxone-gym-timer-preset";
       var presetSeconds = 45;
+      try {
+        var savedPreset = parseInt(localStorage.getItem(PRESET_KEY), 10);
+        if (savedPreset === 45 || savedPreset === 60 || savedPreset === 90 || savedPreset === 120) {
+          presetSeconds = savedPreset;
+          presetBtns.forEach(function (b) {
+            b.classList.toggle("is-selected", parseInt(b.getAttribute("data-timer-preset"), 10) === presetSeconds);
+          });
+        }
+      } catch (e) {}
       var remaining = presetSeconds;
       var state = "idle"; // "idle" | "running" | "paused" | "done"
       var endTime = 0;
@@ -300,6 +310,9 @@
       presetBtns.forEach(function (btn) {
         btn.addEventListener("click", function () {
           presetSeconds = parseInt(btn.getAttribute("data-timer-preset"), 10) || 45;
+          try {
+            localStorage.setItem(PRESET_KEY, String(presetSeconds));
+          } catch (e) {}
           presetBtns.forEach(function (b) {
             b.classList.toggle("is-selected", b === btn);
           });
