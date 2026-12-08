@@ -119,7 +119,36 @@
       var toggleBtn = timerBar.querySelector("[data-timer-toggle]");
       var resetBtn = timerBar.querySelector("[data-timer-reset]");
       var presetBtns = timerBar.querySelectorAll("[data-timer-preset]");
+      var autoBtn = timerBar.querySelector("[data-timer-auto]");
       var announceEl = document.getElementById("gym-timer-announce");
+
+      var AUTO_TIMER_KEY = "neoxone-gym-auto-timer";
+      var autoRestEnabled = true;
+      try {
+        var savedAuto = localStorage.getItem(AUTO_TIMER_KEY);
+        if (savedAuto === "false") autoRestEnabled = false;
+      } catch (e) {}
+
+      function syncAutoBtn() {
+        if (!autoBtn) return;
+        autoBtn.classList.toggle("is-selected", autoRestEnabled);
+        autoBtn.setAttribute("aria-pressed", String(autoRestEnabled));
+        autoBtn.title = autoRestEnabled
+          ? "Auto-rest ON: ticking a set starts the rest timer"
+          : "Auto-rest OFF: manual timer only";
+      }
+
+      if (autoBtn) {
+        syncAutoBtn();
+        autoBtn.addEventListener("click", function () {
+          autoRestEnabled = !autoRestEnabled;
+          try {
+            localStorage.setItem(AUTO_TIMER_KEY, String(autoRestEnabled));
+          } catch (e) {}
+          syncAutoBtn();
+          announce(autoRestEnabled ? "Auto rest timer enabled" : "Auto rest timer disabled");
+        });
+      }
 
       var splash = document.getElementById("gym-timer-splash");
       var splashDisplay = splash ? splash.querySelector("[data-splash-display]") : null;
@@ -310,6 +339,19 @@
           resetToIdle(true);
         }
       });
+
+      window.NeoxoneGymTimer = {
+        isAutoEnabled: function () {
+          return autoRestEnabled;
+        },
+        startRest: function () {
+          clearTick();
+          pausedRemainingMs = 0;
+          remaining = presetSeconds;
+          state = "idle";
+          startTimer();
+        }
+      };
 
       renderTimer();
     }

@@ -1,12 +1,14 @@
 ---
 title: "Architecture"
 status: active
-verified_at: 2026-12-05
+verified_at: 2026-12-08
 covers:
   - "build.py"
   - "assets/js/site.js"
   - "assets/js/egregore.js"
+  - "assets/js/gym-tracker.js"
   - "assets/css/egregore.css"
+  - "assets/css/gym-tracker.css"
   - "tools/vault_ingest.py"
   - "tools/studio.py"
   - "tools/bib.py"
@@ -25,7 +27,8 @@ Canonical technical topology for `neoxone.com` on `HEAD`: the Human + AI **Egreg
 | Static site & graph compiler | [build.py](../../build.py) | Compiles Markdown/TOML/Rmd/HTML into `dist/` (`/`, `/egregore/`, `/egregore/graph.json`, `/egregore/concepts/<slug>/`, `/egregore/library/`, `/journal/`, `/gym/`, `/archive/`, `/about/`, `/404.html`, `/index.xml`, `/sitemap.xml`) and runs offline integrity checks | Python 3.12+ stdlib only (`tomllib`, `json`, `math`, `html.parser`); `python3 build.py --check` |
 | Core styling | [assets/css/style.css](../../assets/css/style.css) | Warm archival Paper (light) & Darkroom Ink (dark) themes, Kettlegrok table UX, `.journal-spread` plate layout, Sticky Collage Rail + Darkroom contact sheet, lightbox | Zero external CSS/fonts |
 | Egregore styling | [assets/css/egregore.css](../../assets/css/egregore.css) | Responsive Paper/Ink styling for `/egregore/` 3D Astrolabe toolbar, Inspector drawer, 2D Explorer, and compact `[data-egregore-mini]` cards | Zero external CSS/fonts |
-| Site scripts | [assets/js/site.js](../../assets/js/site.js) | Theme toggle, `window.toggleDetails(id)` Kettlegrok cues, interval timer, lightbox, Sticky Collage Rail `IntersectionObserver` + hover sync, Paper/Darkroom strip toggle, Journal dual-date sort toggle, Library filters | Vanilla JS; preserves global `toggleDetails` |
+| Site scripts | [assets/js/site.js](../../assets/js/site.js) | Theme toggle, `window.toggleDetails(id)` Kettlegrok cues, interval timer (with optional `Auto` rest hook), lightbox, Sticky Collage Rail `IntersectionObserver` + hover sync, Paper/Darkroom strip toggle, Journal dual-date sort toggle, Library filters | Vanilla JS; preserves global `toggleDetails` |
+| Kettlegrok Gym tracker | [assets/js/gym-tracker.js](../../assets/js/gym-tracker.js), [assets/css/gym-tracker.css](../../assets/css/gym-tracker.css) | Progressive-enhancement workout set chips, per-exercise default + optional per-set rep/weight tracking, bodyweight weigh-ins, guarded global reset, `localStorage` session history, and weekly SVG progression charts (Kettlegrok Strength Index / Epley e1RM / Volume / Bodyweight) | Loaded only on `/gym/` & `/gym/kettlegrok.html`; preserves verbatim `content/gym/kettlegrok.Rmd` (`D-01`) |
 | Egregore 3D/2D client | [assets/js/egregore.js](../../assets/js/egregore.js) | HiDPI `<canvas>` 3D Astrolabe (orbit/zoom/fly-to, Constellation `<->` Timeline Strata morph, Era scrubber, layer toggles, Inspector, Paper/Ink sync), 2D Explorer instant search, and `[data-egregore-mini]` 1-hop/homepage previews | Zero-dep vanilla JS (<15 KB gzipped); consumes `/egregore/graph.json` |
 | Content & registries | `content/` | `clips.toml`, `library.toml`, `concepts/*.md`, `journal/*.md`, `gym/kettlegrok.Rmd`, `gym/kettlegrok-v1.html`, `archive/*.html`, `about.md` | TOML parsed via stdlib `tomllib`; verbatim Kettlegrok & legacy archive routes (`D-01`) |
 | Static assets | `static/` | Copied verbatim to `dist/` (`CNAME`, `.nojekyll`, favicons, legacy images, specimen plate, human-vetted `static/clips/*.webp`) | Direct root copy |

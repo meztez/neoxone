@@ -73,6 +73,8 @@ document.documentElement.setAttribute('data-theme',d);}catch(e){}})();
 
 EGREGORE_HEAD_CSS = '  <link rel="stylesheet" href="/assets/css/egregore.css" />'
 EGREGORE_SCRIPT_JS = '  <script src="/assets/js/egregore.js" defer></script>'
+GYM_TRACKER_HEAD_CSS = '  <link rel="stylesheet" href="/assets/css/gym-tracker.css" />'
+GYM_TRACKER_SCRIPT_JS = '  <script src="/assets/js/gym-tracker.js" defer></script>'
 
 LIGHTBOX_MARKUP = """<div id="plate-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Scanned notebook viewer">
   <div class="lightbox-inner">
@@ -2146,12 +2148,15 @@ def build() -> dict[str, Any]:
       <span class="timer-display" role="timer" aria-live="off">0:45</span>
       <button class="timer-action" type="button" data-timer-toggle>Start</button>
       <button class="timer-action" type="button" data-timer-reset>Reset</button>
+      <button class="timer-chip timer-auto-btn is-selected" type="button" data-timer-auto aria-pressed="true" title="Auto-start rest countdown whenever you tick off a workout set">Auto</button>
       <span id="gym-timer-announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
     </div>
   </div>
 </div>
 
-<p class="gym-hint">Tip: tap or press Enter on any exercise name marked with <strong>+</strong> to reveal Technique &amp; How to Perform cues.</p>
+<section id="gym-ledger" class="gym-ledger" aria-label="Session tracker and training ledger"></section>
+
+<p class="gym-hint">Tip: tap any exercise name marked with <strong>+</strong> for Technique cues; tick set chips to log sets, adjust weight or reps inline, and click <strong>Log Session</strong> to record weekly progression.</p>
 
 <article class="gym-content" id="kettlegrok-plan">
 {kg_body}
@@ -2163,7 +2168,9 @@ def build() -> dict[str, Any]:
         active_nav="gym",
         canonical_path="/gym/",
         body_html=gym_body,
+        extra_head=GYM_TRACKER_HEAD_CSS,
         extra_after_main=TIMER_SPLASH_MARKUP,
+        extra_scripts=GYM_TRACKER_SCRIPT_JS,
     )
     write_page("gym/index.html", gym_page)
     write_page("gym/kettlegrok.html", gym_page)
