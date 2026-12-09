@@ -1,7 +1,7 @@
 ---
 title: "Decisions"
 status: active
-verified_at: 2026-12-05
+verified_at: 2026-12-09
 ---
 
 # Decisions — Neoxone
@@ -99,3 +99,15 @@ Allowed status values: `Proposed`, `Needs Client Sign-Off`, `Accepted`, `Deferre
 - **Context:** Composed essays weave notebook extracts retroactively from 2022–2025 into newly written 2026+ posts; faking publish timestamps breaks RSS honesty, while ignoring source dates hides the retroactive evolution of ideas.
 - **Decision:** Give every Folio both an auto-derived `source_span` (computed from the min/max `source_date` of its referenced clippings, e.g. `Oct 2022 – Dec 2025`) and an honest `composed_date` (`Dec 2026`). Map ideas retroactively across 2022–2026 in the Egregore timeline strata and provide a `Source Era` vs `Composed Date` sort toggle in the Field Journal while keeping RSS publication dates accurate.
 - **Consequences:** Readers get honest editorial provenance and true retroactive exploration across years.
+
+### D-11: Cross-Device Kettlegrok Ledger Sync
+
+- **Status:** Deferred
+- **Date:** 2026-12-09
+- **Owner / Sign-Off:** Bruno Tremblay
+- **Context:** Kettlegrok Gym stores workout history, weigh-ins, and progressive defaults in browser `localStorage` (`neoxone-gym-v1`), which is isolated per device (mobile, laptop, PC). To consolidate logs without losing sessions or breaking Neoxone's static zero-backend runtime (`D-01`), `assets/js/gym-tracker.js` already ships an idempotent `mergeLedgerStates()` consolidation engine (deduping sessions by `id` + timestamp/metrics signature, resolving edits by newest `updatedAt || ts`, unioning weigh-ins by `date`, and preserving active in-progress workouts) accessible via **Export JSON**, **Import / Merge JSON**, and **Raw Data / Validate**.
+- **Decision:** Defer automated cloud sync for now and keep manual JSON export/copy + validated **Merge & Consolidate** as the active cross-device workflow. When revisiting automated sync, plug one of the following transports directly into `mergeLedgerStates()` without committing any secrets or tokens to git:
+  1. **Private GitHub Gist Sync (recommended zero-backend option):** One private Gist (`kettlegrok-ledger.json`) accessed via a Gist-only fine-grained PAT stored strictly in each device's `localStorage`; adds a 1-click **Sync** (pull -> merge -> push) with GitHub Gist revision history.
+  2. **Cloudflare Worker + KV Sync (zero PAT rotation):** Small Worker behind `neoxone.com` backed by a single KV key and personal bearer passphrase saved per browser, enabling silent auto-sync on load and on `Log Session` / `Save Changes` while keeping `/gym/` fully functional offline.
+  3. **Zero-Cloud Compressed Snapshot Link / QR (companion option):** Browser-native `CompressionStream("gzip")` payload transferred between devices directly into the validator's **Merge & Consolidate** flow.
+- **Consequences:** Zero server footprint or token management today, full offline/local consolidation immediately, and a clean drop-in merge boundary when automated sync is prioritized later.

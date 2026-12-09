@@ -1,7 +1,7 @@
 ---
 title: "Active Work"
 status: active
-verified_at: 2026-12-08
+verified_at: 2026-12-09
 ---
 
 # Active Work — Neoxone Egregore
@@ -10,8 +10,8 @@ Rolling execution tracker (`<= 120` lines) for Neoxone's Human + AI Egregore. Ca
 
 ## Current Focus
 
-- **Status:** Shipped on `master` — Phases 0–5 complete plus Kettlegrok Gym interactive workout tracker & weekly progression ledger (`assets/js/gym-tracker.js`, `assets/css/gym-tracker.css`) with per-set `localStorage` tracking, auto-rest timer trigger, bodyweight weigh-ins, guarded reset, and pure SVG KSI/e1RM/volume progression charts; zero Kettlegrok/Archive regression (`D-01`).
-- **Next Action:** Ongoing authoring cadence — drop future notebook scans into local gitignored `raw/`, run `python3 tools/vault_ingest.py`, visually vet/export cutouts via `python3 tools/studio.py`, manage citations with `python3 tools/bib.py`, and verify with `python3 build.py --check` before pushing to `master`.
+- **Status:** Shipped on `master` — Phases 0–5 complete plus Kettlegrok Gym interactive workout tracker & weekly progression ledger (`assets/js/gym-tracker.js`, `assets/css/gym-tracker.css`) with per-set `localStorage` tracking, auto-rest timer trigger, bodyweight weigh-ins, guarded reset, inline post-save session editing, live Raw JSON validator, lossless cross-device `Merge & Consolidate`, and pure SVG KSI/e1RM/volume progression charts; zero Kettlegrok/Archive regression (`D-01`).
+- **Next Action:** Ongoing authoring cadence — drop future notebook scans into local gitignored `raw/`, run `python3 tools/vault_ingest.py`, visually vet/export cutouts via `python3 tools/studio.py`, manage citations with `python3 tools/bib.py`, and verify with `python3 build.py --check` before pushing to `master`. Automated cross-device Gym ledger sync is captured as deferred decision `D-11`.
 
 ## Rollout Checklist
 
@@ -49,3 +49,6 @@ Rolling execution tracker (`<= 120` lines) for Neoxone's Human + AI Egregore. Ca
 - [x] Tightened, visually inspected, and exported 36 privacy-vetted archival WebP cutouts (`static/clips/*.webp`) into `content/clips.toml` (`D-02`, `D-04`, `D-07`).
 - [x] Curated 21 live-verified (HTTP 200) cross-media works across all 7 media types in `content/library.toml` (19/21 Wayback archived) via `tools/bib.py` (`D-08`).
 - [x] Co-composed Folios `002`–`006` (*The Attention Casino*, *One Vehicle, One Life*, *The Quiet Sufficiency of Simple Things*, *Locally Computed Minds*, *The Substitutability Trap*) plus 8 enriched Concept notes (`22` total concepts, `53` graph nodes, `281` edges), verified end-to-end with `python3 build.py --check`, `python3 scripts/check-okf.py`, and Paper/Ink QA.
+
+### Future / Deferred Backlog
+- [ ] **Cross-device Kettlegrok Ledger Sync (`D-11`):** Wire automated mobile/laptop/PC sync (Private GitHub Gist with browser-local PAT, or Cloudflare Worker + KV behind `neoxone.com`, or optional `CompressionStream` link/QR) into the shipped `mergeLedgerStates()` consolidation engine.

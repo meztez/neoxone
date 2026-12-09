@@ -827,6 +827,33 @@
   color: var(--ink-muted);
 }
 
+.hist-item.is-editing {
+  border-color: var(--gold);
+}
+
+.hist-edit-btn {
+  appearance: none;
+  border: none;
+  border-left: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0 0.62rem;
+  cursor: pointer;
+}
+
+.hist-edit-btn:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.hist-edit-btn.is-active {
+  color: var(--gold);
+  background: var(--gold-soft);
+}
+
 .hist-del-btn {
   appearance: none;
   border: none;
@@ -888,6 +915,297 @@
   font-size: 0.7rem;
   color: var(--accent);
   font-weight: 600;
+}
+
+/* Inline Post-Save Session Editor */
+.hist-editor {
+  padding: 0.8rem 0.9rem;
+  border-top: 1px solid var(--rule-strong);
+  background: var(--bg-subtle);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.edit-meta-grid {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+  flex-wrap: wrap;
+}
+
+.edit-meta-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0.22rem 0.45rem;
+}
+
+.edit-meta-field:focus-within {
+  border-color: var(--accent);
+}
+
+.edit-input-date {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.edit-input-num {
+  width: 3.3rem;
+}
+
+.edit-input-sm {
+  width: 2.1rem;
+}
+
+.edit-ex-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.edit-ex-card {
+  padding: 0.55rem 0.68rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.edit-ex-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.edit-ex-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.edit-ex-actions {
+  display: inline-flex;
+  gap: 0.32rem;
+}
+
+.edit-sets-list {
+  display: grid;
+  gap: 0.32rem;
+}
+
+.edit-set-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.edit-set-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  min-width: 1.7rem;
+}
+
+.edit-set-e1rm {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+}
+
+.edit-empty-ex {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.edit-add-ex {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.edit-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--rule-strong);
+}
+
+.edit-preview {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--ink-soft);
+}
+
+.edit-preview strong {
+  color: var(--accent);
+}
+
+.edit-footer-btns {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+/* Raw JSON Editor & Consolidate Validator Panel */
+.gym-mini-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.raw-panel {
+  padding: 0.9rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.raw-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.raw-title {
+  margin-bottom: 0;
+  margin-right: 0.5rem;
+}
+
+.raw-source-pill {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 2px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+}
+
+.raw-head-btns {
+  display: inline-flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.raw-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.raw-textarea {
+  width: 100%;
+  min-height: 13.5rem;
+  resize: vertical;
+  padding: 0.68rem 0.78rem;
+  background: var(--code-bg);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+.raw-textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.raw-status {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.raw-status.is-valid {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.raw-status.is-warn {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.raw-status.is-error {
+  border-color: var(--stamp);
+  background: var(--stamp-soft);
+  color: var(--ink);
+}
+
+.raw-status-head {
+  font-weight: 700;
+}
+
+.raw-status-diff {
+  margin-top: 0.18rem;
+  color: var(--ink-soft);
+}
+
+.raw-status-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.16rem;
+}
+
+.raw-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.raw-recalc-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.raw-apply-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
 }
 
 /* Ledger Data Portability Footer */

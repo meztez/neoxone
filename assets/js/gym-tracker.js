@@ -1329,6 +1329,453 @@
   }
 
   /* ------------------------------------------------------------------------
+     Session Recalculation, Raw JSON Schema Validator & Cross-Device Merge
+     ------------------------------------------------------------------------ */
+
+  function isValidIsoDate(str) {
+    if (typeof str !== "string") return false;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if (!m) return false;
+    var y = parseInt(m[1], 10);
+    var mo = parseInt(m[2], 10);
+    var d = parseInt(m[3], 10);
+    if (y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+    var dt = new Date(y, mo - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+  }
+
+  function cloneJson(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function recalculateSession(sess, plan) {
+    var clean = cloneJson(sess || {});
+    var dateStr = isValidIsoDate(clean.date) ? clean.date : todayIso();
+    var bwKg = getSafeBw(clean.bodyweightKg);
+    clean.date = dateStr;
+    clean.week = getIsoWeekKey(dateStr);
+    clean.bodyweightKg = Math.round(bwKg * 10) / 10;
+    clean.warmupDone = Math.round(clampNum(clean.warmupDone, 0, 12, 0));
+    clean.warmupTotal = Math.round(clampNum(clean.warmupTotal, 0, 12, 6));
+    clean.cooldownDone = Math.round(clampNum(clean.cooldownDone, 0, 12, 0));
+    clean.cooldownTotal = Math.round(clampNum(clean.cooldownTotal, 0, 12, 6));
+
+    var rawEx = clean.exercises && typeof clean.exercises === "object" ? clean.exercises : {};
+    var nextEx = {};
+    var daysMap = {};
+    var totalSets = 0;
+    var totalReps = 0;
+    var totalSeconds = 0;
+    var tonnageKg = 0;
+    var scores = [];
+
+    Object.keys(rawEx).forEach(function (exId) {
+      var rec = rawEx[exId];
+      if (!rec || !Array.isArray(rec.sets) || rec.sets.length === 0) return;
+      var exMeta = plan.exercisesById[exId];
+      var isBw = exMeta ? exMeta.isBodyweight : !!rec.isBodyweight;
+      var mode = exMeta ? exMeta.mode : rec.mode === "sec" ? "sec" : "reps";
+      var perSide = exMeta ? exMeta.perSide : !!rec.perSide;
+      var dayCode = exMeta ? exMeta.day : rec.day || "";
+      var sets = rec.sets.map(function (s) {
+        return {
+          reps: Math.round(clampNum(s && s.reps, 1, 300, exMeta ? exMeta.defaultReps : 10)),
+          weightKg: Math.round(clampNum(s && s.weightKg, 0, 200, exMeta ? exMeta.planWeightKg : 0) * 10) / 10,
+          bells: isBw ? 0 : s && s.bells === 2 ? 2 : 1
+        };
+      });
+
+      var ev;
+      if (exMeta) {
+        ev = evaluateExerciseSets(exMeta, sets, bwKg);
+      } else {
+        // Fallback metric calculation for unknown/custom exercise IDs
+        var sideMult = perSide ? 2 : 1;
+        var fReps = 0;
+        var fSec = 0;
+        var fTon = 0;
+        var fPeak = 0;
+        sets.forEach(function (s) {
+          var l = isBw ? 0.65 * bwKg + s.weightKg : (s.bells === 2 ? 2 : 1) * s.weightKg;
+          var r = mode === "sec" ? s.reps / 3 : s.reps;
+          var e1 = l * (1 + Math.min(r, 30) / 30);
+          if (e1 > fPeak) fPeak = e1;
+          fTon += l * r * sideMult;
+          if (mode === "sec") fSec += s.reps;
+          else fReps += s.reps * sideMult;
+        });
+        ev = {
+          doneCount: sets.length,
+          repsTotal: fReps,
+          secondsTotal: fSec,
+          peakE1rm: Math.round(fPeak * 10) / 10,
+          tonnageKg: Math.round(fTon),
+          score: typeof rec.score === "number" && isFinite(rec.score) ? rec.score : null
+        };
+      }
+
+      if (dayCode) daysMap[dayCode] = true;
+      totalSets += ev.doneCount;
+      totalReps += ev.repsTotal;
+      totalSeconds += ev.secondsTotal;
+      tonnageKg += ev.tonnageKg;
+      if (ev.score !== null) scores.push(ev.score);
+
+      nextEx[exId] = {
+        name: exMeta ? exMeta.name : rec.name || exId,
+        day: dayCode,
+        mode: mode,
+        perSide: perSide,
+        isBodyweight: isBw,
+        sets: sets,
+        peakE1rm: ev.peakE1rm,
+        tonnageKg: ev.tonnageKg,
+        score: ev.score
+      };
+    });
+
+    clean.exercises = nextEx;
+    clean.days = Object.keys(daysMap).sort();
+    clean.totalSets = totalSets;
+    clean.totalReps = totalReps;
+    clean.totalSeconds = totalSeconds;
+    clean.tonnageKg = Math.round(tonnageKg);
+    clean.ksi = scores.length
+      ? Math.round(
+          (scores.reduce(function (a, b) {
+            return a + b;
+          }, 0) /
+            scores.length) *
+            10
+        ) / 10
+      : null;
+
+    if (!clean.ts || typeof clean.ts !== "string") {
+      clean.ts = dateStr + "T12:00:00.000Z";
+    } else if (clean.ts.slice(0, 10) !== dateStr) {
+      clean.ts = dateStr + clean.ts.slice(10);
+    }
+
+    return clean;
+  }
+
+  function validateRawLedgerText(rawText, plan, currentState, recalcMetrics) {
+    var errors = [];
+    var warnings = [];
+    var text = String(rawText == null ? "" : rawText).trim();
+
+    if (!text) {
+      return { ok: false, errors: ["Input is empty. Paste or edit valid Kettlegrok ledger JSON."], warnings: [] };
+    }
+
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (err) {
+      var msg = err && err.message ? err.message : "Invalid JSON syntax";
+      var posMatch = /position\s+(\d+)/i.exec(msg);
+      if (posMatch) {
+        var pos = parseInt(posMatch[1], 10);
+        var before = text.slice(0, pos);
+        var line = before.split("\n").length;
+        var col = pos - before.lastIndexOf("\n");
+        msg += " (line " + line + ", col " + col + ")";
+      }
+      return { ok: false, errors: ["JSON syntax error: " + msg], warnings: [] };
+    }
+
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { ok: false, errors: ["Root value must be a JSON object."], warnings: [] };
+    }
+
+    if (parsed.version !== undefined && parsed.version !== 1) {
+      errors.push("version: expected 1 (got " + JSON.stringify(parsed.version) + ").");
+    }
+
+    if (parsed.sessions === undefined && parsed.weighIns === undefined && parsed.active === undefined) {
+      errors.push("Payload must include at least one of: sessions, weighIns, or active.");
+    }
+
+    // Validate prefs
+    if (parsed.prefs !== undefined) {
+      if (!parsed.prefs || typeof parsed.prefs !== "object" || Array.isArray(parsed.prefs)) {
+        errors.push("prefs: must be an object.");
+      } else if (parsed.prefs.bodyweightKg !== undefined) {
+        var pbw = Number(parsed.prefs.bodyweightKg);
+        if (!isFinite(pbw) || pbw < 30 || pbw > 250) {
+          errors.push("prefs.bodyweightKg: must be a number between 30 and 250.");
+        }
+      }
+    }
+
+    // Validate weighIns
+    var seenWeighDates = {};
+    if (parsed.weighIns !== undefined) {
+      if (!Array.isArray(parsed.weighIns)) {
+        errors.push("weighIns: must be an array.");
+      } else {
+        parsed.weighIns.forEach(function (w, idx) {
+          var path = "weighIns[" + idx + "]";
+          if (!w || typeof w !== "object" || Array.isArray(w)) {
+            errors.push(path + ": must be an object { date, kg }.");
+            return;
+          }
+          if (!isValidIsoDate(w.date)) {
+            errors.push(path + ".date: must be a valid YYYY-MM-DD date.");
+          } else if (seenWeighDates[w.date]) {
+            warnings.push(path + ".date: duplicate date " + w.date + " (latest entry will be kept).");
+          } else {
+            seenWeighDates[w.date] = true;
+          }
+          var kg = Number(w.kg);
+          if (!isFinite(kg) || kg < 30 || kg > 250) {
+            errors.push(path + ".kg: must be a number between 30 and 250.");
+          }
+        });
+      }
+    }
+
+    // Validate sessions
+    var seenSessionIds = {};
+    if (parsed.sessions !== undefined) {
+      if (!Array.isArray(parsed.sessions)) {
+        errors.push("sessions: must be an array.");
+      } else {
+        parsed.sessions.forEach(function (s, idx) {
+          var sp = "sessions[" + idx + "]";
+          if (!s || typeof s !== "object" || Array.isArray(s)) {
+            errors.push(sp + ": must be an object.");
+            return;
+          }
+          if (typeof s.id !== "string" || !s.id.trim()) {
+            errors.push(sp + ".id: must be a non-empty string.");
+          } else if (seenSessionIds[s.id]) {
+            errors.push(sp + ".id: duplicate session id '" + s.id + "'.");
+          } else {
+            seenSessionIds[s.id] = true;
+          }
+          if (!isValidIsoDate(s.date)) {
+            errors.push(sp + ".date: must be a valid YYYY-MM-DD date.");
+          } else if (s.week && s.week !== getIsoWeekKey(s.date)) {
+            warnings.push(sp + ".week: '" + s.week + "' does not match date " + s.date + " (will recalculate to " + getIsoWeekKey(s.date) + ").");
+          }
+          if (s.bodyweightKg !== undefined && s.bodyweightKg !== null) {
+            var sbw = Number(s.bodyweightKg);
+            if (!isFinite(sbw) || sbw < 30 || sbw > 250) {
+              errors.push(sp + ".bodyweightKg: must be between 30 and 250.");
+            }
+          }
+          if (s.exercises !== undefined) {
+            if (!s.exercises || typeof s.exercises !== "object" || Array.isArray(s.exercises)) {
+              errors.push(sp + ".exercises: must be an object keyed by exercise id.");
+            } else {
+              Object.keys(s.exercises).forEach(function (exId) {
+                var ep = sp + ".exercises." + exId;
+                var rec = s.exercises[exId];
+                if (!plan.exercisesById[exId]) {
+                  warnings.push(ep + ": unknown Kettlegrok exercise id (kept with generic e1RM math).");
+                }
+                if (!rec || typeof rec !== "object" || Array.isArray(rec)) {
+                  errors.push(ep + ": must be an object.");
+                  return;
+                }
+                if (!Array.isArray(rec.sets) || rec.sets.length === 0) {
+                  errors.push(ep + ".sets: must be a non-empty array.");
+                  return;
+                }
+                rec.sets.forEach(function (st, sIdx) {
+                  var stp = ep + ".sets[" + sIdx + "]";
+                  if (!st || typeof st !== "object") {
+                    errors.push(stp + ": must be an object.");
+                    return;
+                  }
+                  var reps = Number(st.reps);
+                  if (!isFinite(reps) || reps < 1 || reps > 300) {
+                    errors.push(stp + ".reps: must be a number between 1 and 300.");
+                  }
+                  var wkg = Number(st.weightKg);
+                  if (!isFinite(wkg) || wkg < 0 || wkg > 200) {
+                    errors.push(stp + ".weightKg: must be a number between 0 and 200.");
+                  }
+                  if (st.bells !== undefined && [0, 1, 2].indexOf(Number(st.bells)) === -1) {
+                    errors.push(stp + ".bells: must be 0, 1, or 2.");
+                  }
+                });
+              });
+            }
+          }
+        });
+      }
+    }
+
+    if (errors.length > 0) {
+      return { ok: false, errors: errors, warnings: warnings };
+    }
+
+    // Build normalized + optionally recalculated state & compute merge preview diff
+    var normalized = normalizeState(parsed);
+    // Deduplicate weighIns by date (keeping last entry in array)
+    var wByDate = {};
+    normalized.weighIns.forEach(function (w) {
+      wByDate[w.date] = w;
+    });
+    normalized.weighIns = Object.keys(wByDate)
+      .sort()
+      .map(function (d) {
+        return wByDate[d];
+      });
+
+    if (recalcMetrics) {
+      normalized.sessions = normalized.sessions.map(function (s) {
+        return recalculateSession(s, plan);
+      });
+    }
+
+    var preview = mergeLedgerStates(currentState, normalized, plan, false);
+    var totalSets = normalized.sessions.reduce(function (acc, s) {
+      return acc + (Number(s.totalSets) || 0);
+    }, 0);
+
+    return {
+      ok: true,
+      errors: [],
+      warnings: warnings,
+      normalized: normalized,
+      summary: {
+        sessions: normalized.sessions.length,
+        weighIns: normalized.weighIns.length,
+        sets: totalSets
+      },
+      diff: preview.stats
+    };
+  }
+
+  function mergeLedgerStates(localState, incomingState, plan, recalcMetrics) {
+    var merged = cloneJson(localState);
+
+    // 1. Merge sessions by id (fallback signature dedupe for legacy/copied logs)
+    var byId = {};
+    var bySig = {};
+    function sigOf(s) {
+      return [s.date, (s.days || []).join(","), s.totalSets || 0, s.tonnageKg || 0, s.ts || ""].join("|");
+    }
+
+    (localState.sessions || []).forEach(function (s) {
+      byId[s.id] = cloneJson(s);
+      bySig[sigOf(s)] = s.id;
+    });
+
+    var addedSessions = 0;
+    var updatedSessions = 0;
+
+    (incomingState.sessions || []).forEach(function (incRaw) {
+      var inc = recalcMetrics ? recalculateSession(incRaw, plan) : cloneJson(incRaw);
+      var existing = byId[inc.id];
+      if (!existing) {
+        var sigMatchId = bySig[sigOf(inc)];
+        if (sigMatchId && byId[sigMatchId]) {
+          // Exact duplicate session already present
+          return;
+        }
+        byId[inc.id] = inc;
+        bySig[sigOf(inc)] = inc.id;
+        addedSessions += 1;
+      } else {
+        var localStamp = existing.updatedAt || existing.ts || existing.date || "";
+        var incStamp = inc.updatedAt || inc.ts || inc.date || "";
+        var contentDiffers = JSON.stringify(existing) !== JSON.stringify(inc);
+        if (contentDiffers && incStamp >= localStamp) {
+          byId[inc.id] = inc;
+          updatedSessions += 1;
+        }
+      }
+    });
+
+    merged.sessions = Object.keys(byId)
+      .map(function (k) {
+        return byId[k];
+      })
+      .sort(function (a, b) {
+        var ta = a.ts || a.date;
+        var tb = b.ts || b.date;
+        return ta < tb ? -1 : ta > tb ? 1 : 0;
+      })
+      .slice(-MAX_SESSIONS);
+
+    // 2. Merge weigh-ins by date (newer ts wins)
+    var wMap = {};
+    (localState.weighIns || []).forEach(function (w) {
+      wMap[w.date] = cloneJson(w);
+    });
+    var addedWeighIns = 0;
+    var updatedWeighIns = 0;
+    (incomingState.weighIns || []).forEach(function (w) {
+      var cur = wMap[w.date];
+      if (!cur) {
+        wMap[w.date] = cloneJson(w);
+        addedWeighIns += 1;
+      } else if ((w.ts || w.date) >= (cur.ts || cur.date) && w.kg !== cur.kg) {
+        wMap[w.date] = cloneJson(w);
+        updatedWeighIns += 1;
+      }
+    });
+    merged.weighIns = Object.keys(wMap)
+      .sort()
+      .map(function (d) {
+        return wMap[d];
+      });
+
+    if (merged.weighIns.length) {
+      var newestBw = merged.weighIns[merged.weighIns.length - 1].kg;
+      merged.prefs.bodyweightKg = newestBw;
+      if (!localState.active || !localState.active.startedAt) {
+        merged.active.bodyweightKg = newestBw;
+      }
+    }
+
+    // 3. Merge defaults (incoming defaults fill gaps, then latest merged session updates progressive defaults)
+    merged.defaults = cloneJson(localState.defaults || {});
+    Object.keys(incomingState.defaults || {}).forEach(function (exId) {
+      if (!merged.defaults[exId]) {
+        merged.defaults[exId] = cloneJson(incomingState.defaults[exId]);
+      }
+    });
+    merged.sessions.forEach(function (sess) {
+      if (!sess.exercises) return;
+      Object.keys(sess.exercises).forEach(function (exId) {
+        var rec = sess.exercises[exId];
+        var ex = plan.exercisesById[exId];
+        if (!ex || !rec || !Array.isArray(rec.sets) || !rec.sets.length) return;
+        var lastSet = rec.sets[rec.sets.length - 1];
+        merged.defaults[exId] = {
+          reps: lastSet.reps,
+          weightKg: lastSet.weightKg,
+          bells: ex.isBodyweight ? 0 : lastSet.bells === 2 ? 2 : 1,
+          setCount: rec.sets.length
+        };
+      });
+    });
+
+    // 4. Preserve local active workout unless local is empty and incoming has active progress
+    var localHasActive = computeActiveSummary(plan, localState).hasAnyTick;
+    var incHasActive = incomingState.active && computeActiveSummary(plan, incomingState).hasAnyTick;
+    if (!localHasActive && incHasActive) {
+      merged.active = cloneJson(incomingState.active);
+    }
+
+    return {
+      mergedState: merged,
+      stats: {
+        addedSessions: addedSessions,
+        updatedSessions: updatedSessions,
+        addedWeighIns: addedWeighIns,
+        updatedWeighIns: updatedWeighIns,
+        totalSessions: merged.sessions.length
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------------------
      Main Application Controller
      ------------------------------------------------------------------------ */
 
@@ -1355,6 +1802,15 @@
     var toastTone = "accent";
     var inspectedChartIdx = null;
     var expandedSessionIds = {};
+    var editingSessionId = null;
+    var editDraft = null;
+    var rawOpen = false;
+    var rawText = "";
+    var rawRecalc = true;
+    var rawReplaceArmed = false;
+    var rawReplaceTimerId = null;
+    var rawSourceLabel = "Current ledger";
+    var rawValidateTimerId = null;
 
     // DOM registry for fast in-place updates without full table rebuilds
     var simpleUI = {};
@@ -1388,6 +1844,263 @@
         clearTimeout(clearHistoryTimerId);
         clearHistoryTimerId = null;
       }
+    }
+
+    function disarmRawReplace() {
+      rawReplaceArmed = false;
+      if (rawReplaceTimerId !== null) {
+        clearTimeout(rawReplaceTimerId);
+        rawReplaceTimerId = null;
+      }
+    }
+
+    function renderRawValidationBanner(drawer, res) {
+      var box = drawer.querySelector("[data-raw-status]");
+      var mergeBtn = drawer.querySelector("[data-raw-merge]");
+      var replaceBtn = drawer.querySelector("[data-raw-replace]");
+      if (!box) return;
+
+      if (mergeBtn) mergeBtn.disabled = !res.ok;
+      if (replaceBtn) replaceBtn.disabled = !res.ok;
+
+      if (!res.ok) {
+        box.className = "raw-status is-error";
+        box.innerHTML =
+          '<div class="raw-status-head">Validation failed (' +
+          res.errors.length +
+          " error" +
+          (res.errors.length === 1 ? "" : "s") +
+          ")</div>" +
+          '<ul class="raw-status-list">' +
+          res.errors
+            .slice(0, 12)
+            .map(function (e) {
+              return "<li>" + escHtml(e) + "</li>";
+            })
+            .join("") +
+          (res.errors.length > 12 ? "<li>…and " + (res.errors.length - 12) + " more</li>" : "") +
+          "</ul>";
+        return;
+      }
+
+      var diffParts = [];
+      if (res.diff.addedSessions > 0) diffParts.push("+" + res.diff.addedSessions + " new sess");
+      if (res.diff.updatedSessions > 0) diffParts.push(res.diff.updatedSessions + " updated sess");
+      if (res.diff.addedWeighIns > 0) diffParts.push("+" + res.diff.addedWeighIns + " weigh-in");
+      if (res.diff.updatedWeighIns > 0) diffParts.push(res.diff.updatedWeighIns + " updated wt");
+      var diffStr = diffParts.length ? "Merge preview: " + diffParts.join(", ") : "Merge preview: already up to date";
+
+      var warnHtml = res.warnings.length
+        ? '<ul class="raw-status-list raw-warnings">' +
+          res.warnings
+            .slice(0, 6)
+            .map(function (w) {
+              return "<li>Warning: " + escHtml(w) + "</li>";
+            })
+            .join("") +
+          "</ul>"
+        : "";
+
+      box.className = "raw-status " + (res.warnings.length ? "is-warn" : "is-valid");
+      box.innerHTML =
+        '<div class="raw-status-head">Valid ledger JSON &middot; ' +
+        res.summary.sessions +
+        " sessions &middot; " +
+        res.summary.weighIns +
+        " weigh-ins &middot; " +
+        res.summary.sets +
+        " sets</div>" +
+        '<div class="raw-status-diff">' +
+        escHtml(diffStr) +
+        "</div>" +
+        warnHtml;
+    }
+
+    function buildSessionEditorHtml(draft) {
+      var preview = recalculateSession(draft, plan);
+      var exKeys = Object.keys(draft.exercises || {});
+      var availableToAdd = plan.exercises.filter(function (ex) {
+        return !draft.exercises || !draft.exercises[ex.id];
+      });
+
+      var exBlocks = exKeys.length
+        ? exKeys
+            .map(function (ek) {
+              var er = draft.exercises[ek];
+              var exMeta = plan.exercisesById[ek];
+              var bwKg = getSafeBw(draft.bodyweightKg);
+              var isBw = exMeta ? exMeta.isBodyweight : !!er.isBodyweight;
+              var mode = exMeta ? exMeta.mode : er.mode === "sec" ? "sec" : "reps";
+              var unitLabel = mode === "sec" ? "s" : exMeta && exMeta.perSide ? "/" + exMeta.perSideUnit : "r";
+
+              var setsRows = er.sets
+                .map(function (st, sIdx) {
+                  var e1 = exMeta ? calcSetE1rm(exMeta, st, bwKg) : 0;
+                  return (
+                    '<div class="edit-set-row">' +
+                    '<span class="edit-set-num">S' +
+                    (sIdx + 1) +
+                    "</span>" +
+                    '<div class="trk-field">' +
+                    (isBw
+                      ? '<span class="trk-bw-tag">BW+</span>'
+                      : '<button type="button" class="trk-bells-btn" data-edit-bells="' +
+                        escHtml(ek) +
+                        '" data-edit-sidx="' +
+                        sIdx +
+                        '">' +
+                        (st.bells === 2 ? 2 : 1) +
+                        "×</button>") +
+                    '<input type="number" class="trk-num trk-num-w" min="0" max="200" step="any" value="' +
+                    escHtml(st.weightKg) +
+                    '" data-edit-w="' +
+                    escHtml(ek) +
+                    '" data-edit-sidx="' +
+                    sIdx +
+                    '" aria-label="Set ' +
+                    (sIdx + 1) +
+                    ' weight kg" />' +
+                    '<span class="trk-unit">kg</span></div>' +
+                    '<div class="trk-field">' +
+                    '<input type="number" class="trk-num trk-num-r" min="1" max="300" step="1" value="' +
+                    escHtml(st.reps) +
+                    '" data-edit-r="' +
+                    escHtml(ek) +
+                    '" data-edit-sidx="' +
+                    sIdx +
+                    '" aria-label="Set ' +
+                    (sIdx + 1) +
+                    " " +
+                    escHtml(unitLabel) +
+                    '" />' +
+                    '<span class="trk-unit">' +
+                    escHtml(unitLabel) +
+                    "</span></div>" +
+                    (e1 > 0 ? '<span class="edit-set-e1rm">e1RM ' + fmtNum(e1, 1) + "kg</span>" : "") +
+                    (er.sets.length > 1
+                      ? '<button type="button" class="perset-remove-btn" data-edit-rm-set="' +
+                        escHtml(ek) +
+                        '" data-edit-sidx="' +
+                        sIdx +
+                        '" title="Remove set" aria-label="Remove set">×</button>'
+                      : "") +
+                    "</div>"
+                  );
+                })
+                .join("");
+
+              return (
+                '<div class="edit-ex-card">' +
+                '<div class="edit-ex-head">' +
+                '<span class="edit-ex-name">' +
+                (er.day ? '<span class="hist-day-pill">' + escHtml(er.day) + "</span> " : "") +
+                escHtml(er.name) +
+                "</span>" +
+                '<div class="edit-ex-actions">' +
+                '<button type="button" class="gym-mini-btn" data-edit-add-set="' +
+                escHtml(ek) +
+                '"' +
+                (er.sets.length >= 8 ? " disabled" : "") +
+                ">+ Set</button>" +
+                '<button type="button" class="gym-mini-btn gym-mini-danger" data-edit-rm-ex="' +
+                escHtml(ek) +
+                '">Remove</button>' +
+                "</div></div>" +
+                '<div class="edit-sets-list">' +
+                setsRows +
+                "</div></div>"
+              );
+            })
+            .join("")
+        : '<p class="edit-empty-ex">No exercises in this session yet. Add one below or keep as a mobility-only log.</p>';
+
+      var addExBar = availableToAdd.length
+        ? '<div class="edit-add-ex">' +
+          '<select class="ledger-ex-select" data-edit-add-ex-select aria-label="Add exercise to session">' +
+          availableToAdd
+            .map(function (ex) {
+              return '<option value="' + escHtml(ex.id) + '">' + escHtml(ex.day + " · " + ex.name) + "</option>";
+            })
+            .join("") +
+          "</select>" +
+          '<button type="button" class="gym-mini-btn" data-edit-add-ex-btn>+ Add exercise</button>' +
+          "</div>"
+        : "";
+
+      return (
+        '<div class="hist-editor">' +
+        '  <div class="edit-meta-grid">' +
+        '    <label class="edit-meta-field"><span>Date</span><input type="date" class="edit-input-date" value="' +
+        escHtml(draft.date) +
+        '" data-edit-date /></label>' +
+        '    <label class="edit-meta-field"><span>BW (kg)</span><input type="number" class="trk-num edit-input-num" min="30" max="250" step="0.1" value="' +
+        escHtml(draft.bodyweightKg != null ? draft.bodyweightKg : state.active.bodyweightKg) +
+        '" data-edit-bw /></label>' +
+        '    <label class="edit-meta-field"><span>Warm-up</span><input type="number" class="trk-num edit-input-sm" min="0" max="6" step="1" value="' +
+        escHtml(draft.warmupDone || 0) +
+        '" data-edit-wu /></label>' +
+        '    <label class="edit-meta-field"><span>Cool-down</span><input type="number" class="trk-num edit-input-sm" min="0" max="6" step="1" value="' +
+        escHtml(draft.cooldownDone || 0) +
+        '" data-edit-cd /></label>' +
+        "  </div>" +
+        '  <div class="edit-ex-list">' +
+        exBlocks +
+        "</div>" +
+        addExBar +
+        '  <div class="edit-footer">' +
+        '    <span class="edit-preview">Recalculated: <strong>' +
+        preview.totalSets +
+        " sets</strong> · " +
+        fmtNum(preview.totalReps, 0) +
+        " reps · " +
+        fmtVolume(preview.tonnageKg) +
+        (preview.ksi !== null ? " · <strong>KSI " + fmtNum(preview.ksi, 1) + "</strong>" : "") +
+        "</span>" +
+        '    <div class="edit-footer-btns">' +
+        '      <button type="button" class="ledger-btn ledger-btn-primary" data-edit-save>Save Changes</button>' +
+        '      <button type="button" class="ledger-btn" data-edit-cancel>Cancel</button>' +
+        "    </div>" +
+        "  </div>" +
+        "</div>"
+      );
+    }
+
+    function buildRawPanelHtml() {
+      if (!rawOpen) return "";
+      return (
+        '<div class="raw-panel" data-raw-panel>' +
+        '  <div class="raw-panel-head">' +
+        '    <div><span class="ledger-subhead raw-title">Raw Ledger JSON &amp; Consolidate Validator</span>' +
+        '    <span class="raw-source-pill">' +
+        escHtml(rawSourceLabel) +
+        "</span></div>" +
+        '    <div class="raw-head-btns">' +
+        '      <button type="button" class="gym-mini-btn" data-raw-format>Format</button>' +
+        '      <button type="button" class="gym-mini-btn" data-raw-copy>Copy JSON</button>' +
+        '      <button type="button" class="gym-mini-btn" data-raw-reload>Reload Current</button>' +
+        '      <button type="button" class="gym-mini-btn" data-raw-close>Close</button>' +
+        "    </div>" +
+        "  </div>" +
+        '  <p class="raw-hint">Edit raw entries directly or paste JSON exported from another device. Schema validation runs before re-entry; use <strong>Merge &amp; Consolidate</strong> to combine sessions across mobile, laptop, and PC without losing logs.</p>' +
+        '  <textarea class="raw-textarea" data-raw-textarea spellcheck="false" rows="12" aria-label="Raw Kettlegrok ledger JSON">' +
+        escHtml(rawText) +
+        "</textarea>" +
+        '  <div class="raw-status" data-raw-status></div>' +
+        '  <div class="raw-actions">' +
+        '    <label class="raw-recalc-check"><input type="checkbox" data-raw-recalc' +
+        (rawRecalc ? " checked" : "") +
+        " /> Recalculate KSI, e1RM, tonnage &amp; ISO weeks on apply</label>" +
+        '    <div class="raw-apply-btns">' +
+        '      <button type="button" class="ledger-btn ledger-btn-primary" data-raw-merge>Merge &amp; Consolidate</button>' +
+        '      <button type="button" class="ledger-btn ledger-btn-reset' +
+        (rawReplaceArmed ? " is-armed" : "") +
+        '" data-raw-replace>' +
+        (rawReplaceArmed ? "Confirm Replace All?" : "Replace All") +
+        "</button>" +
+        "    </div>" +
+        "  </div>" +
+        "</div>"
+      );
     }
 
     function maybeTriggerAutoRest() {
@@ -2490,10 +3203,13 @@
               .slice(0, 30)
               .map(function (s) {
                 var isExp = !!expandedSessionIds[s.id];
+                var isEditing = editingSessionId === s.id && editDraft;
                 var dayTag = s.days && s.days.length ? s.days.join("+") : "Mobility";
                 var exKeys = s.exercises ? Object.keys(s.exercises) : [];
                 var detailHtml = "";
-                if (isExp && exKeys.length) {
+                if (isEditing) {
+                  detailHtml = buildSessionEditorHtml(editDraft);
+                } else if (isExp && exKeys.length) {
                   detailHtml =
                     '<div class="hist-detail">' +
                     exKeys
@@ -2522,12 +3238,14 @@
                     "</div>";
                 }
                 return (
-                  '<div class="hist-item">' +
+                  '<div class="hist-item' +
+                  (isEditing ? " is-editing" : "") +
+                  '">' +
                   '<div class="hist-row">' +
                   '<button type="button" class="hist-expand-btn" data-expand-sess="' +
                   escHtml(s.id) +
                   '" aria-expanded="' +
-                  String(isExp) +
+                  String(isExp || isEditing) +
                   '">' +
                   '<span class="hist-date">' +
                   escHtml(formatShortDate(s.date)) +
@@ -2543,8 +3261,15 @@
                   (s.bodyweightKg ? " · " + fmtNum(s.bodyweightKg, 1) + "kg BW" : "") +
                   "</span>" +
                   '<span class="hist-caret">' +
-                  (isExp ? "▴" : "▾") +
+                  (isExp || isEditing ? "▴" : "▾") +
                   "</span>" +
+                  "</button>" +
+                  '<button type="button" class="hist-edit-btn' +
+                  (isEditing ? " is-active" : "") +
+                  '" data-edit-sess="' +
+                  escHtml(s.id) +
+                  '" title="Edit logged session">' +
+                  (isEditing ? "Editing" : "Edit") +
                   "</button>" +
                   '<button type="button" class="hist-del-btn" data-del-sess="' +
                   escHtml(s.id) +
@@ -2669,7 +3394,12 @@
         '<div class="ledger-footer">' +
         '  <div class="ledger-footer-group">' +
         '    <button type="button" class="gym-mini-btn" data-export-json>Export JSON</button>' +
-        '    <label class="gym-mini-btn ledger-import-label">Import JSON<input type="file" accept="application/json,.json" data-import-json hidden /></label>' +
+        '    <label class="gym-mini-btn ledger-import-label" title="Validate and merge/replace from an exported JSON file">Import / Merge JSON<input type="file" accept="application/json,.json" data-import-json hidden /></label>' +
+        '    <button type="button" class="gym-mini-btn' +
+        (rawOpen ? " is-active" : "") +
+        '" data-toggle-raw aria-expanded="' +
+        String(rawOpen) +
+        '">Raw Data / Validate</button>' +
         '    <button type="button" class="gym-mini-btn" data-reset-defaults title="Restore remembered exercise weights & reps back to verbatim Kettlegrok v5 plan">Restore v5 defaults</button>' +
         "  </div>" +
         '  <div class="ledger-footer-group">' +
@@ -2679,7 +3409,8 @@
         (clearHistoryArmed ? "Confirm Erase All Stats?" : "Erase All History") +
         "</button>" +
         "  </div>" +
-        "</div>";
+        "</div>" +
+        buildRawPanelHtml();
 
       // Wire interactive events inside drawer
       drawer.querySelectorAll("[data-chart-metric]").forEach(function (btn) {
@@ -2785,6 +3516,202 @@
         });
       });
 
+      drawer.querySelectorAll("[data-edit-sess]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var sid = btn.getAttribute("data-edit-sess");
+          if (editingSessionId === sid) {
+            editingSessionId = null;
+            editDraft = null;
+          } else {
+            var target = state.sessions.find(function (s) {
+              return s.id === sid;
+            });
+            if (!target) return;
+            editingSessionId = sid;
+            editDraft = cloneJson(target);
+            if (!editDraft.exercises || typeof editDraft.exercises !== "object") {
+              editDraft.exercises = {};
+            }
+          }
+          renderLedgerDrawer(history);
+        });
+      });
+
+      // Wire inline Session Editor controls when editing a saved session
+      if (editingSessionId && editDraft) {
+        var edDate = drawer.querySelector("[data-edit-date]");
+        if (edDate) {
+          edDate.addEventListener("change", function () {
+            if (isValidIsoDate(edDate.value)) {
+              editDraft.date = edDate.value;
+              renderLedgerDrawer(history);
+            }
+          });
+        }
+        var edBw = drawer.querySelector("[data-edit-bw]");
+        if (edBw) {
+          edBw.addEventListener("change", function () {
+            editDraft.bodyweightKg = Math.round(clampNum(edBw.value, 30, 250, state.active.bodyweightKg) * 10) / 10;
+            renderLedgerDrawer(history);
+          });
+        }
+        var edWu = drawer.querySelector("[data-edit-wu]");
+        if (edWu) {
+          edWu.addEventListener("change", function () {
+            editDraft.warmupDone = Math.round(clampNum(edWu.value, 0, 6, 0));
+          });
+        }
+        var edCd = drawer.querySelector("[data-edit-cd]");
+        if (edCd) {
+          edCd.addEventListener("change", function () {
+            editDraft.cooldownDone = Math.round(clampNum(edCd.value, 0, 6, 0));
+          });
+        }
+
+        drawer.querySelectorAll("[data-edit-bells]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var ek = b.getAttribute("data-edit-bells");
+            var idx = parseInt(b.getAttribute("data-edit-sidx"), 10);
+            var st = editDraft.exercises[ek] && editDraft.exercises[ek].sets[idx];
+            if (!st) return;
+            st.bells = st.bells === 2 ? 1 : 2;
+            renderLedgerDrawer(history);
+          });
+        });
+
+        drawer.querySelectorAll("[data-edit-w]").forEach(function (inp) {
+          inp.addEventListener("change", function () {
+            var ek = inp.getAttribute("data-edit-w");
+            var idx = parseInt(inp.getAttribute("data-edit-sidx"), 10);
+            var st = editDraft.exercises[ek] && editDraft.exercises[ek].sets[idx];
+            if (!st) return;
+            st.weightKg = Math.round(clampNum(inp.value, 0, 200, st.weightKg) * 10) / 10;
+            renderLedgerDrawer(history);
+          });
+        });
+
+        drawer.querySelectorAll("[data-edit-r]").forEach(function (inp) {
+          inp.addEventListener("change", function () {
+            var ek = inp.getAttribute("data-edit-r");
+            var idx = parseInt(inp.getAttribute("data-edit-sidx"), 10);
+            var st = editDraft.exercises[ek] && editDraft.exercises[ek].sets[idx];
+            if (!st) return;
+            st.reps = Math.round(clampNum(inp.value, 1, 300, st.reps));
+            renderLedgerDrawer(history);
+          });
+        });
+
+        drawer.querySelectorAll("[data-edit-add-set]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var ek = btn.getAttribute("data-edit-add-set");
+            var er = editDraft.exercises[ek];
+            if (!er || er.sets.length >= 8) return;
+            var last = er.sets[er.sets.length - 1] || { reps: 10, weightKg: 0, bells: 0 };
+            er.sets.push({ reps: last.reps, weightKg: last.weightKg, bells: last.bells });
+            renderLedgerDrawer(history);
+          });
+        });
+
+        drawer.querySelectorAll("[data-edit-rm-set]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var ek = btn.getAttribute("data-edit-rm-set");
+            var idx = parseInt(btn.getAttribute("data-edit-sidx"), 10);
+            var er = editDraft.exercises[ek];
+            if (!er || er.sets.length <= 1) return;
+            er.sets.splice(idx, 1);
+            renderLedgerDrawer(history);
+          });
+        });
+
+        drawer.querySelectorAll("[data-edit-rm-ex]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var ek = btn.getAttribute("data-edit-rm-ex");
+            delete editDraft.exercises[ek];
+            renderLedgerDrawer(history);
+          });
+        });
+
+        var addExBtn = drawer.querySelector("[data-edit-add-ex-btn]");
+        var addExSel = drawer.querySelector("[data-edit-add-ex-select]");
+        if (addExBtn && addExSel) {
+          addExBtn.addEventListener("click", function () {
+            var ex = plan.exercisesById[addExSel.value];
+            if (!ex) return;
+            var cfg = getStartingConfig(state, ex);
+            var sets = [];
+            for (var i = 0; i < cfg.setCount; i++) {
+              sets.push({ reps: cfg.reps, weightKg: cfg.weightKg, bells: cfg.bells });
+            }
+            editDraft.exercises[ex.id] = {
+              name: ex.name,
+              day: ex.day,
+              mode: ex.mode,
+              perSide: ex.perSide,
+              isBodyweight: ex.isBodyweight,
+              sets: sets
+            };
+            renderLedgerDrawer(history);
+          });
+        }
+
+        var saveEditBtn = drawer.querySelector("[data-edit-save]");
+        if (saveEditBtn) {
+          saveEditBtn.addEventListener("click", function () {
+            var recomputed = recalculateSession(editDraft, plan);
+            recomputed.updatedAt = new Date().toISOString();
+            var idx = state.sessions.findIndex(function (s) {
+              return s.id === editingSessionId;
+            });
+            if (idx >= 0) {
+              state.sessions[idx] = recomputed;
+              state.sessions.sort(function (a, b) {
+                var ta = a.ts || a.date;
+                var tb = b.ts || b.date;
+                return ta < tb ? -1 : ta > tb ? 1 : 0;
+              });
+            }
+            // Keep weighIns aligned for that date if bodyweight was updated
+            if (recomputed.bodyweightKg) {
+              var wiIdx = state.weighIns.findIndex(function (w) {
+                return w.date === recomputed.date;
+              });
+              var wiEntry = { date: recomputed.date, ts: recomputed.updatedAt, kg: recomputed.bodyweightKg };
+              if (wiIdx >= 0) state.weighIns[wiIdx] = wiEntry;
+              else {
+                state.weighIns.push(wiEntry);
+                state.weighIns.sort(function (a, b) {
+                  return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+                });
+              }
+            }
+            editingSessionId = null;
+            editDraft = null;
+            saveState(state);
+            inspectedChartIdx = null;
+            syncAllUI();
+            showToast(
+              "Saved edits (" +
+                formatShortDate(recomputed.date) +
+                " · " +
+                recomputed.totalSets +
+                " sets" +
+                (recomputed.ksi !== null ? " · KSI " + fmtNum(recomputed.ksi, 1) : "") +
+                ").",
+              "accent"
+            );
+          });
+        }
+
+        var cancelEditBtn = drawer.querySelector("[data-edit-cancel]");
+        if (cancelEditBtn) {
+          cancelEditBtn.addEventListener("click", function () {
+            editingSessionId = null;
+            editDraft = null;
+            renderLedgerDrawer(history);
+          });
+        }
+      }
+
       drawer.querySelectorAll("[data-del-sess]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var sid = btn.getAttribute("data-del-sess");
@@ -2793,6 +3720,10 @@
             btn.textContent = "Del?";
             btn.classList.add("is-armed");
             return;
+          }
+          if (editingSessionId === sid) {
+            editingSessionId = null;
+            editDraft = null;
           }
           state.sessions = state.sessions.filter(function (s) {
             return s.id !== sid;
@@ -2827,25 +3758,188 @@
           if (!file) return;
           var reader = new FileReader();
           reader.onload = function () {
-            try {
-              var parsed = JSON.parse(String(reader.result || ""));
-              if (!parsed || typeof parsed !== "object" || (!Array.isArray(parsed.sessions) && !parsed.active)) {
-                throw new Error("Invalid ledger JSON");
-              }
-              state = normalizeState(parsed);
-              plan.exercises.forEach(function (ex) {
-                ensureExerciseState(state, ex);
-              });
-              saveState(state);
-              inspectedChartIdx = null;
-              syncAllUI();
-              showToast("Imported ledger (" + state.sessions.length + " sessions).", "accent");
-            } catch (err) {
-              showToast("Could not import JSON file — invalid Kettlegrok ledger format.", "stamp");
+            rawOpen = true;
+            rawText = String(reader.result || "");
+            rawSourceLabel = "File: " + file.name;
+            disarmRawReplace();
+            renderLedgerDrawer(history);
+            var panel = drawer.querySelector("[data-raw-panel]");
+            if (panel && typeof panel.scrollIntoView === "function") {
+              panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
           };
           reader.readAsText(file);
         });
+      }
+
+      var toggleRawBtn = drawer.querySelector("[data-toggle-raw]");
+      if (toggleRawBtn) {
+        toggleRawBtn.addEventListener("click", function () {
+          rawOpen = !rawOpen;
+          disarmRawReplace();
+          if (rawOpen) {
+            rawText = JSON.stringify(state, null, 2);
+            rawSourceLabel = "Current ledger";
+          }
+          renderLedgerDrawer(history);
+        });
+      }
+
+      // Wire Raw Data & Validator Panel
+      if (rawOpen) {
+        var rawTa = drawer.querySelector("[data-raw-textarea]");
+        var runLiveValidation = function () {
+          var res = validateRawLedgerText(rawText, plan, state, rawRecalc);
+          renderRawValidationBanner(drawer, res);
+          return res;
+        };
+        runLiveValidation();
+
+        if (rawTa) {
+          rawTa.addEventListener("input", function () {
+            rawText = rawTa.value;
+            disarmRawReplace();
+            var repBtn = drawer.querySelector("[data-raw-replace]");
+            if (repBtn) {
+              repBtn.classList.remove("is-armed");
+              repBtn.textContent = "Replace All";
+            }
+            if (rawValidateTimerId !== null) clearTimeout(rawValidateTimerId);
+            rawValidateTimerId = window.setTimeout(runLiveValidation, 180);
+          });
+        }
+
+        var rawRecalcCb = drawer.querySelector("[data-raw-recalc]");
+        if (rawRecalcCb) {
+          rawRecalcCb.addEventListener("change", function () {
+            rawRecalc = !!rawRecalcCb.checked;
+            runLiveValidation();
+          });
+        }
+
+        var rawFmtBtn = drawer.querySelector("[data-raw-format]");
+        if (rawFmtBtn) {
+          rawFmtBtn.addEventListener("click", function () {
+            try {
+              rawText = JSON.stringify(JSON.parse(rawText), null, 2);
+              if (rawTa) rawTa.value = rawText;
+              runLiveValidation();
+            } catch (e) {
+              runLiveValidation();
+            }
+          });
+        }
+
+        var rawCopyBtn = drawer.querySelector("[data-raw-copy]");
+        if (rawCopyBtn) {
+          rawCopyBtn.addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(rawText).then(
+                function () {
+                  showToast("Copied ledger JSON to clipboard.", "accent");
+                },
+                function () {
+                  showToast("Copy blocked by browser — select and copy from the editor.", "stamp");
+                }
+              );
+            } else if (rawTa) {
+              rawTa.select();
+              try {
+                document.execCommand("copy");
+                showToast("Copied ledger JSON to clipboard.", "accent");
+              } catch (e) {
+                showToast("Select and copy the JSON directly.", "stamp");
+              }
+            }
+          });
+        }
+
+        var rawReloadBtn = drawer.querySelector("[data-raw-reload]");
+        if (rawReloadBtn) {
+          rawReloadBtn.addEventListener("click", function () {
+            rawText = JSON.stringify(state, null, 2);
+            rawSourceLabel = "Current ledger";
+            disarmRawReplace();
+            if (rawTa) rawTa.value = rawText;
+            runLiveValidation();
+          });
+        }
+
+        var rawCloseBtn = drawer.querySelector("[data-raw-close]");
+        if (rawCloseBtn) {
+          rawCloseBtn.addEventListener("click", function () {
+            rawOpen = false;
+            disarmRawReplace();
+            renderLedgerDrawer(history);
+          });
+        }
+
+        var rawMergeBtn = drawer.querySelector("[data-raw-merge]");
+        if (rawMergeBtn) {
+          rawMergeBtn.addEventListener("click", function () {
+            var res = runLiveValidation();
+            if (!res.ok) return;
+            var mergedOut = mergeLedgerStates(state, res.normalized, plan, false);
+            state = mergedOut.mergedState;
+            plan.exercises.forEach(function (ex) {
+              ensureExerciseState(state, ex);
+            });
+            saveState(state);
+            rawText = JSON.stringify(state, null, 2);
+            rawSourceLabel = "Current ledger (consolidated)";
+            disarmRawReplace();
+            inspectedChartIdx = null;
+            syncAllUI();
+            showToast(
+              "Consolidated ledger: +" +
+                mergedOut.stats.addedSessions +
+                " sessions, " +
+                mergedOut.stats.updatedSessions +
+                " updated, +" +
+                mergedOut.stats.addedWeighIns +
+                " weigh-ins (" +
+                mergedOut.stats.totalSessions +
+                " total).",
+              "accent"
+            );
+          });
+        }
+
+        var rawReplaceBtn = drawer.querySelector("[data-raw-replace]");
+        if (rawReplaceBtn) {
+          rawReplaceBtn.addEventListener("click", function () {
+            var res = runLiveValidation();
+            if (!res.ok) return;
+            if (!rawReplaceArmed) {
+              rawReplaceArmed = true;
+              rawReplaceBtn.classList.add("is-armed");
+              rawReplaceBtn.textContent = "Confirm Replace All?";
+              rawReplaceTimerId = window.setTimeout(function () {
+                disarmRawReplace();
+                var rb = drawer.querySelector("[data-raw-replace]");
+                if (rb) {
+                  rb.classList.remove("is-armed");
+                  rb.textContent = "Replace All";
+                }
+              }, 5500);
+              return;
+            }
+            disarmRawReplace();
+            state = res.normalized;
+            plan.exercises.forEach(function (ex) {
+              ensureExerciseState(state, ex);
+            });
+            saveState(state);
+            rawText = JSON.stringify(state, null, 2);
+            rawSourceLabel = "Current ledger";
+            inspectedChartIdx = null;
+            syncAllUI();
+            showToast(
+              "Replaced ledger with validated JSON (" + state.sessions.length + " sessions, " + state.weighIns.length + " weigh-ins).",
+              "accent"
+            );
+          });
+        }
       }
 
       var resetDefsBtn = drawer.querySelector("[data-reset-defaults]");
