@@ -1,7 +1,7 @@
 ---
 title: "Active Work"
 status: active
-verified_at: 2026-12-09
+verified_at: 2026-12-12
 ---
 
 # Active Work — Neoxone Egregore
@@ -10,7 +10,7 @@ Rolling execution tracker (`<= 120` lines) for Neoxone's Human + AI Egregore. Ca
 
 ## Current Focus
 
-- **Status:** Shipped on `master` — Phases 0–5 complete plus Kettlegrok Gym interactive workout tracker & weekly progression ledger (`assets/js/gym-tracker.js`, `assets/css/gym-tracker.css`) with per-set `localStorage` tracking, auto-rest timer trigger, bodyweight weigh-ins, guarded reset, inline post-save session editing, live Raw JSON validator, lossless cross-device `Merge & Consolidate`, and pure SVG KSI/e1RM/volume progression charts; zero Kettlegrok/Archive regression (`D-01`).
+- **Status:** Shipped on `master` — Phases 0–5 complete plus Kettlegrok Gym interactive workout tracker & weekly progression ledger (`assets/js/gym-tracker.js`, `assets/css/gym-tracker.css`, `D-01`) and live weekly authoring cadence launched with Folio `007` (*Attention Builds the World*, 11 archival cutouts from Dec 7–12, enriched `presence` hub, and 3 new cross-media works in `content/library.toml`).
 - **Next Action:** Ongoing authoring cadence — drop future notebook scans into local gitignored `raw/`, run `python3 tools/vault_ingest.py`, visually vet/export cutouts via `python3 tools/studio.py`, manage citations with `python3 tools/bib.py`, and verify with `python3 build.py --check` before pushing to `master`. Automated cross-device Gym ledger sync is captured as deferred decision `D-11`.
 
 ## Rollout Checklist

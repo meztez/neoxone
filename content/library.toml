@@ -24,7 +24,7 @@ media = "book"
 url = "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long"
 archive_url = "https://web.archive.org/web/20261203040018/https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long"
 status = "live"
-concepts = ["analog", "notebook", "discipline"]
+concepts = ["analog", "notebook", "discipline", "presence", "mental-models"]
 why = "Private campaign notebooks written strictly 'To Himself'—proof that recurring hand-written reminders sharpen judgment far better than polished manifestos."
 
 [works.victor-humane-representation]
@@ -237,3 +237,36 @@ archive_url = "https://web.archive.org/web/20261202011825/https://en.wikipedia.o
 status = "live"
 concepts = ["craft", "systems", "adaptability"]
 why = "Exposes the enduring corporate fallacy that complex knowledge work decomposes into interchangeable labor units without degrading conceptual integrity."
+
+[works.james-principles-of-psychology]
+title = "The Principles of Psychology"
+creator = "William James"
+year = 1890
+media = "book"
+url = "https://www.gutenberg.org/ebooks/57628"
+archive_url = "https://web.archive.org/web/20261026160826/https://www.gutenberg.org/ebooks/57628"
+status = "live"
+concepts = ["attention", "presence", "mental-models", "agency"]
+why = "Holds that lived experience is literally carved out by what we agree to attend to—making attention the active architect of a world rather than a passive spotlight."
+
+[works.weil-on-attention]
+title = "Attention, Gravity and Grace (SEP: Simone Weil)"
+creator = "Simone Weil"
+year = 1947
+media = "wiki"
+url = "https://plato.stanford.edu/entries/simone-weil/"
+archive_url = ""
+status = "live"
+concepts = ["attention", "presence", "restraint", "epistemic-humility"]
+why = "Stanford Encyclopedia of Philosophy overview covering Weil's notebooks (Gravity and Grace) and 1942 School Studies essay—contrasting clenched muscular effort with suspended, unguarded attention."
+
+[works.laozi-tao-te-ching]
+title = "Tao Te Ching"
+creator = "Laozi"
+year = -400
+media = "book"
+url = "https://standardebooks.org/ebooks/laozi/tao-te-ching/james-legge"
+archive_url = ""
+status = "live"
+concepts = ["presence", "simplicity", "adaptability", "restraint"]
+why = "Treats water, low resistance, and unforced stillness inside motion as the quiet structure that outlasts rigid control."

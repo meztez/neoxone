@@ -394,3 +394,125 @@ concepts = ["agency", "adaptability", "restraint"]
 tilt = 0.3
 note = "Notebook p. 90 — clear boundaries on responsibility paired with immediate bias to action."
 translation = ""
+
+[clips.c-2026-12-07-rhythm-for-stillness]
+image = "/clips/c-2026-12-07-rhythm-for-stillness.webp"
+source_date = "2026-12-07"
+lang = "en"
+transcription = "Find a rythm that maintains the stillness in your mind. A clear vision of the path. Build up a routine that builds this instrument."
+concepts = ["discipline", "attention", "presence"]
+tilt = -0.4
+note = "Notebook Dec 2026 — treating routine as an instrument for mental stillness."
+translation = ""
+
+[clips.c-2026-12-07-aware-of-the-narratives]
+image = "/clips/c-2026-12-07-aware-of-the-narratives.webp"
+source_date = "2026-12-07"
+lang = "en"
+transcription = "Navigation is not without doubts, where does my reality starts to become foreign to myself. Does it only feel like that because of the adaptation / recalibration delays? How much am I holding on to my model of the world? Without the model, does this world continue to exist? Do I have to stay? What am I grateful for? Why would I be grateful? What happens when all fears disappear? Does all the joy leaves too? I think the joy and fear stay, what happens is you become aware of the narratives that create them. That awareness is what allows you to anchor the stillness."
+concepts = ["mental-models", "epistemic-humility", "presence", "attention"]
+tilt = 0.3
+note = "Notebook Dec 2026 — holding world-models lightly and observing the narratives behind fear and joy."
+translation = ""
+
+[clips.c-2026-12-07-benevolent-father-ego]
+image = "/clips/c-2026-12-07-benevolent-father-ego.webp"
+source_date = "2026-12-07"
+lang = "en"
+transcription = "Let the universe flow through you, yes there is evil, yes there is good. Still, push that boundary, go past it. Be the incarnation of the benevolent father, to be close to him is to be like him. He has nothing, and yet, he has everything. Be that father to yourself / your ego. Go inward, manifest outward."
+concepts = ["agency", "restraint", "sufficiency"]
+tilt = -0.3
+note = "Notebook Dec 2026 — archetypal mercy and strength turned inward toward the ego."
+translation = ""
+
+[clips.c-2026-12-07-need-the-anchors]
+image = "/clips/c-2026-12-07-need-the-anchors.webp"
+source_date = "2026-12-07"
+lang = "en"
+transcription = "You NEED the anchors, do the work"
+concepts = ["discipline", "agency"]
+tilt = 0.5
+note = "Notebook Dec 2026 — closing imperative grounding reflection in practice."
+translation = ""
+
+[clips.c-2026-12-08-health-over-endless-work]
+image = "/clips/c-2026-12-08-health-over-endless-work.webp"
+source_date = "2026-12-08"
+lang = "en"
+transcription = "There will always be work to do, there won't always be health to do it. Internalize, prioritize."
+concepts = ["longevity", "restraint", "discipline"]
+tilt = -0.5
+note = "Notebook Dec 2026 — the physical constraint beneath every backlog."
+translation = ""
+
+[clips.c-2026-12-09-drop-protective-patterns]
+image = "/clips/c-2026-12-09-drop-protective-patterns.webp"
+source_date = "2026-12-09"
+lang = "en"
+transcription = "Influences will come to you, let them pass, show them love. Recognize the pattern, don't hold on to it. The more you think about it, life is relatively easy once you get rid of the patterns you picked up for protection."
+concepts = ["mental-models", "adaptability", "restraint"]
+tilt = 0.4
+note = "Notebook Dec 2026 — recognizing and releasing defensive armor."
+translation = ""
+
+[clips.c-2026-12-10-invest-where-curiosity-leads]
+image = "/clips/c-2026-12-10-invest-where-curiosity-leads.webp"
+source_date = "2026-12-10"
+lang = "en"
+transcription = "Own the time at your disposal, invest where curiosity leads you. Create from yourself, for yourself, let the universe guide you. Nourish the people around you, like a beacon of light"
+concepts = ["agency", "craft", "attention"]
+tilt = -0.4
+note = "Notebook Dec 2026 — sovereignty of time and curiosity-led creation."
+translation = ""
+
+[clips.c-2026-12-11-attention-builds-your-world]
+image = "/clips/c-2026-12-11-attention-builds-your-world.webp"
+source_date = "2026-12-11"
+lang = "en"
+transcription = "Attention is what builds your world."
+concepts = ["attention", "presence", "mental-models"]
+tilt = 0.4
+note = "Notebook Dec 2026 — single-line entry anchoring the week."
+translation = ""
+
+[clips.c-2026-12-12-single-signal-stands-still]
+image = "/clips/c-2026-12-12-single-signal-stands-still.webp"
+source_date = "2026-12-12"
+lang = "en"
+transcription = """
+In the maelstrom of chaos, a single signal stands still. Able to flow easily within a dynamic and ever changing environment.
+
+Effortless, like water, it runs towards the least resistence path, breezing through life, unbothered, unconstrained, simply existing.
+"""
+concepts = ["presence", "adaptability", "attention"]
+tilt = 0.3
+note = "Notebook Dec 2026 — opening stanzas of the Dec 12 entry."
+translation = ""
+
+[clips.c-2026-12-12-native-frequency]
+image = "/clips/c-2026-12-12-native-frequency.webp"
+source_date = "2026-12-12"
+lang = "en"
+transcription = """
+It is the glue that ties everything together, the common denominator across the whole of existence. It is the light projecting the illusion of the mind.
+
+It is the source of creation, the OG, the native frequency. It was always there and will always be.
+"""
+concepts = ["presence", "mental-models"]
+tilt = -0.3
+note = "Notebook Dec 2026 — middle stanzas of the Dec 12 entry."
+translation = ""
+
+[clips.c-2026-12-12-eternal-signal-flow]
+image = "/clips/c-2026-12-12-eternal-signal-flow.webp"
+source_date = "2026-12-12"
+lang = "en"
+transcription = """
+Nourish it, attune to it, make it your own, adapt its properties. It gave you life and will persist long after your story have been erased from the collective memory.
+
+To be one with it is to be eternal, really simple when you think about it. You are the eternal signal from which all others derive. No separation, only flow.
+"""
+concepts = ["presence", "adaptability"]
+tilt = 0.3
+note = "Notebook Dec 2026 — closing stanzas of the Dec 12 entry."
+translation = ""
